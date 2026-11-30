@@ -12,6 +12,7 @@ export {
   assertIndividualPermission,
 } from "./rbac.middleware";
 export { checkOrgMembership, checkOrgOwner } from "./organization.middleware";
+export { checkPlatformOwner } from "./platform.middleware";
 export {
   checkSeller,
   checkSellerVerified,

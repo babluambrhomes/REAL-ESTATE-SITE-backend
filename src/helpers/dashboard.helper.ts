@@ -1,10 +1,10 @@
-import prisma from "../../config/prisma";
-import { getDocRequirements } from "../../config/sellerKyc";
-import { ListingStatus, LeadStatus, VerificationStatus } from "../../generated/prisma/enums";
-import { Prisma } from "../../generated/prisma/client";
-import { ownedPropertyWhere } from "../../helpers";
-import { ApiError } from "../../utils";
-import { AuthUser, SellerContext } from "../../types";
+import prisma from "../config/prisma";
+import { getDocRequirements } from "../config/sellerKyc";
+import { ListingStatus, LeadStatus, VerificationStatus } from "../generated/prisma/enums";
+import type { Prisma } from "../generated/prisma/client";
+import { ownedPropertyWhere } from "./ownership.helper";
+import { ApiError } from "../utils";
+import type { AuthUser, SellerContext } from "../types";
 
 const dashboardSellerSelect = {
   id: true,
@@ -202,7 +202,7 @@ const buildKycStatus = (
   };
 };
 
-const getSummary = async (ctx: SellerContext, user: AuthUser) => {
+const buildDashboardSummary = async (ctx: SellerContext, user: AuthUser) => {
   const seller = await loadSellerProfile(ctx.sellerId);
   if (!seller) {
     throw new ApiError(404, "Seller profile not found");
@@ -267,4 +267,4 @@ const getSummary = async (ctx: SellerContext, user: AuthUser) => {
   };
 };
 
-export { getSummary };
+export { buildDashboardSummary };

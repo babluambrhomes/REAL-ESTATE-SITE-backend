@@ -13,13 +13,14 @@ import { initSocket } from "./config/socket";
 import { assertStorageEnv } from "./config/s3";
 import { errorHandler } from "./middlewares";
 import authRouter from "./modules/auth/auth.route";
-import dashboardRouter from "./modules/dashboard/dashboard.route";
+import individualRouter from "./modules/individual/individual.route";
 import userRouter from "./modules/user/user.route";
 import sellerRouter from "./modules/seller/seller.route";
 import leadInquiryRouter from "./modules/leadInquiry/leadInquiry.route";
 import sellerKycRouter from "./modules/sellerkyc/kyc.route";
 import sellerCategoryRouter from "./modules/sellercategory/sellercategory.route";
 import organizationRouter from "./modules/organization/organization.route";
+import platformRouter from "./modules/platform/platform.route";
 import sellerFaqRouter from "./modules/sellerfaq/sellerfaq.route";
 import propertyRouter from "./modules/property/property.route";
 import propertyCompareRouter from "./modules/propertyCompare/propertyCompare.route";
@@ -49,7 +50,7 @@ initSocket(server);
 
 
 app.use(
- cors({
+  cors({
     origin: [
       // process.env.CLIENT_URL ,
       "http://localhost:3000",
@@ -74,7 +75,7 @@ app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
 
 app.use("/api/v1/auth", authRouter);
-app.use("/api/v1/dashboard", dashboardRouter);
+app.use("/api/v1/individual", individualRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/lead-inquiries", leadInquiryRouter);
 app.use("/api/v1/sellers", sellerRouter);
@@ -83,6 +84,7 @@ app.use("/api/v1/sellers/me/blog-posts", blogPostRouter);
 app.use("/api/v1/sellers/kyc", sellerKycRouter);
 app.use("/api/v1/seller-categories", sellerCategoryRouter);
 app.use("/api/v1/organizations", organizationRouter);
+app.use("/api/v1/platform", platformRouter);
 app.use("/api/v1/properties", propertyCompareRouter);
 app.use("/api/v1/properties", propertyRouter);
 app.use("/api/v1/property-faqs", propertyFaqRouter);

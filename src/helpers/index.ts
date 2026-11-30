@@ -105,3 +105,5 @@ export {
   pushRecentActivity,
 } from "./leadInquiry.helper";
 export type { ActivityAction, ActivityEntry } from "./leadInquiry.helper";
+
+export { buildDashboardSummary } from "./dashboard.helper";

@@ -141,6 +141,13 @@ const PLATFORM_PERMISSIONS: PermissionDef[] = [
   permission("PLATFORM", "subscription", "manage", "Manage Subscriptions", "Manage subscription plans"),
   permission("PLATFORM", "subscription", "cancel", "Cancel Subscriptions", "Cancel subscriptions"),
 
+  // Platform admin panel
+  permission("PLATFORM", "member", "read", "View Platform Members", "View platform staff members"),
+  permission("PLATFORM", "member", "update", "Edit Platform Members", "Edit platform member roles and permissions"),
+  permission("PLATFORM", "member", "remove", "Remove Platform Members", "Remove members from platform staff"),
+  permission("PLATFORM", "billing", "read", "View Billing", "View platform billing"),
+  permission("PLATFORM", "billing", "manage", "Manage Billing", "Manage platform billing"),
+
   // Platform roles and staff
   permission("PLATFORM", "role", "read", "View Platform Roles", "View platform roles"),
   permission("PLATFORM", "role", "manage", "Manage Platform Roles", "Create and update platform roles"),
@@ -351,6 +358,13 @@ export const INDIVIDUAL_PERMISSION_KEYS = new Set(
 
 export const OWNER_ONLY_ORG_PERMISSION_KEYS = new Set([
   "member:invite",
+  "member:update",
+  "member:remove",
+]);
+
+export const OWNER_ONLY_PLATFORM_PERMISSION_KEYS = new Set([
+  "invitation:read",
+  "invitation:manage",
   "member:update",
   "member:remove",
 ]);
