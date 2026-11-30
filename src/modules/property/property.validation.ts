@@ -1,22 +1,24 @@
 import { z } from "zod";
+import {
+  ConstructionStatus,
+  FurnishingStatus,
+  ListingStatus,
+  ListedBy,
+  OwnershipType,
+  PriceUnit,
+  PropertyStatus,
+  PropertyType,
+  TransactionType,
+  VerificationStatus,
+} from "../../generated/prisma/enums";
 
-export const transactionTypes = [
-  "SALE",
-  "RENT",
-] as const;
+const enumValues = <T extends Record<string, string>>(
+  source: T
+): [T[keyof T], ...T[keyof T][]] =>
+  Object.values(source) as [T[keyof T], ...T[keyof T][]];
 
-export const propertyTypes = [
-  "APARTMENT",
-  "HOUSE",
-  "VILLA",
-  "PLOT",
-  "COMMERCIAL_SHOP",
-  "COMMERCIAL_OFFICE",
-  "COMMERCIAL_BUILDING",
-  "FARM_HOUSE",
-  "PENTHOUSE",
-  "STUDIO",
-] as const;
+export const transactionTypes = enumValues(TransactionType);
+export const propertyTypes = enumValues(PropertyType);
 
 /**
  * Every status a seller or admin may set.
@@ -26,43 +28,43 @@ export const propertyTypes = [
  * wider than PUBLIC_PROPERTY_STATUSES — public read filters are narrowed to
  * that allowlist separately, in property/search/suggestions.
  */
-export const propertyStatuses = [
-  "AVAILABLE",
-  "UNDER_OFFER",
-  "SOLD",
-  "RENTED",
-  "LEASED",
-  "WITHDRAWN",
-  "DRAFT",
-] as const;
+export const propertyStatuses = enumValues(PropertyStatus);
 
-export const ownershipTypes = [
-  "FREEHOLD",
-  "LEASEHOLD",
-  "CO_OPERATIVE",
-] as const;
+export const ownershipTypes = enumValues(OwnershipType);
 
-export const listedBys = ["OWNER", "AGENT", "BUILDER"] as const;
+export const listedBys = enumValues(ListedBy);
 
-export const furnishingStatuses = [
-  "FURNISHED",
-  "SEMI_FURNISHED",
-  "UNFURNISHED",
-] as const;
+export const furnishingStatuses = enumValues(FurnishingStatus);
 
-export const availabilityStatuses = [
-  "READY_TO_MOVE",
-  "UNDER_CONSTRUCTION",
-  "NEW_LAUNCH",
-] as const;
+export const availabilityStatuses = enumValues(ConstructionStatus);
 
-export const priceUnits = ["TOTAL", "PER_MONTH", "PER_YEAR"] as const;
+export const priceUnits = enumValues(PriceUnit);
 
 const decimalString = (label: string) =>
-  z.union([
-    z.string().regex(/^-?\d+(\.\d+)?$/, `${label} must be a valid number`),
-    z.number(),
-  ]);
+  z
+    .union([
+      z.string().regex(/^\d+(\.\d+)?$/, `${label} must be a valid number`),
+      z.number().finite(),
+    ])
+    .refine((v) => Number(v) >= 0, `${label} must be a non-negative number`);
+
+const discountPercentSchema = decimalString("Discount percent").refine(
+  (v) => Number(v) <= 100,
+  "Discount percent must be between 0 and 100"
+);
+
+const areaUnits: ["sqft", "sqmt", "sqyd", "hectare", "acre"] = [
+  "sqft",
+  "sqmt",
+  "sqyd",
+  "hectare",
+  "acre",
+];
+
+const areaUnitSchema = z.preprocess(
+  (value) => (typeof value === "string" ? value.trim().toLowerCase() : value),
+  z.enum(areaUnits)
+);
 
 const latSchema = z
   .union([z.number(), z.string().regex(/^-?\d+(\.\d+)?$/)])
@@ -92,14 +94,12 @@ export const createVariantSchema = z.object({
   totalPrice: decimalString("Total price").optional(),
   mrpPrice: decimalString("MRP price").optional(),
   pricePerSqft: decimalString("Price per sqft").optional(),
-  discountPercent: decimalString("Discount percent").optional(),
+  discountPercent: discountPercentSchema.optional(),
   maintenanceCharges: decimalString("Maintenance charges").optional(),
   bookingAmount: decimalString("Booking amount").optional(),
   otherCharges: decimalString("Other charges").optional(),
   totalArea: decimalString("Total area"),
-  totalAreaUnit: z
-    .enum(["sqft", "sqmt", "sqyd", "hectare", "acre"])
-    .or(z.string()),
+  totalAreaUnit: areaUnitSchema,
   carpetArea: decimalString("Carpet area").optional(),
   carpetAreaUnit: z.string().optional(),
   superBuiltUpArea: decimalString("Super built-up area").optional(),
@@ -173,23 +173,11 @@ export const createPropertySchema = z.object({
 
 export const updatePropertySchema = createPropertySchema.partial();
 
-export const listingStatuses = [
-  "DRAFT",
-  "PUBLISHED",
-  "PAUSED",
-  "EXPIRED",
-  "REJECTED",
-  "DELETED",
-] as const;
+export const listingStatuses = enumValues(ListingStatus);
 
-// Must stay in sync with the Prisma VerificationStatus enum —
-// (PENDING | VERIFIED | REJECTED). There is deliberately no IN_REVIEW:
-// staff either have looked at it or have not.
-export const verificationStatuses = [
-  "PENDING",
-  "VERIFIED",
-  "REJECTED",
-] as const;
+// Derived from the Prisma VerificationStatus enum. There is deliberately no
+// IN_REVIEW: staff either have looked at it or have not.
+export const verificationStatuses = enumValues(VerificationStatus);
 
 export const updatePropertyStatusSchema = z.object({
   propertyStatus: z.enum(propertyStatuses),

@@ -1,24 +1,14 @@
 import { z } from "zod";
 import { PUBLIC_PROPERTY_STATUSES } from "../property/property.select";
-
-export const transactionTypes = ["SALE", "RENT"] as const;
-
-export const propertyTypes = [
-  "APARTMENT",
-  "HOUSE",
-  "VILLA",
-  "BUILDER_FLOOR",
-  "PENTHOUSE",
-  "STUDIO",
-  "PLOT",
-  "AGRICULTURAL_LAND",
-  "FARM_HOUSE",
-  "COMMERCIAL_SHOP",
-  "COMMERCIAL_OFFICE",
-  "COMMERCIAL_BUILDING",
-  "SHOWROOM",
-  "WAREHOUSE",
-] as const;
+import {
+  availabilityStatuses,
+  furnishingStatuses,
+  listedBys,
+  ownershipTypes,
+  propertyTypes,
+  transactionTypes,
+  verificationStatuses,
+} from "../property/property.validation";
 
 /**
  * Statuses a public visitor is allowed to filter by.
@@ -32,18 +22,6 @@ export const propertyStatuses = PUBLIC_PROPERTY_STATUSES as unknown as readonly 
   string,
   ...string[],
 ];
-
-export const furnishingStatuses = [
-  "FURNISHED",
-  "SEMI_FURNISHED",
-  "UNFURNISHED",
-] as const;
-
-export const availabilityStatuses = [
-  "READY_TO_MOVE",
-  "UNDER_CONSTRUCTION",
-  "NEW_LAUNCH",
-] as const;
 
 export const sortOptions = [
   "relevance",
@@ -98,14 +76,14 @@ export const searchQuerySchema = z.object({
   // Property features
   furnishingStatus: z.enum(furnishingStatuses).optional(),
   availabilityStatus: z.enum(availabilityStatuses).optional(),
-  ownershipType: z.enum(["FREEHOLD", "LEASEHOLD", "CO_OPERATIVE", "POWER_OF_ATTORNEY"]).optional(),
-  listedBy: z.enum(["OWNER", "AGENT", "BUILDER"]).optional(),
+  ownershipType: z.enum(ownershipTypes).optional(),
+  listedBy: z.enum(listedBys).optional(),
 
   // Flags
   isFeatured: z.enum(["true", "false"]).optional(),
   // Was `isVerified` boolean. Now the VerificationStatus enum, so buyers
   // can filter for PENDING/REJECTED too and staff can review queues.
-  verificationStatus: z.enum(["PENDING", "VERIFIED", "REJECTED"]).optional(),
+  verificationStatus: z.enum(verificationStatuses).optional(),
 
   // Seller
   sellerSlug: z.string().trim().max(100).optional(),

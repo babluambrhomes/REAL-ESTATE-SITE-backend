@@ -230,6 +230,10 @@ const getSellerPermissions = (
   permission(scope, "video", "read", "View Videos", "View uploaded videos"),
   permission(scope, "video", "delete", "Delete Videos", "Delete own videos"),
 
+  // Seller content
+  permission(scope, "faq", "manage", "Manage FAQs", "Create, edit and delete seller FAQs"),
+  permission(scope, "blogPost", "manage", "Manage Blog Posts", "Create, edit and publish seller blog posts"),
+
   // KYC
   permission(scope, "kyc", "update", "Update KYC", "Update verification documents"),
 

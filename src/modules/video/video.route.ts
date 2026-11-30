@@ -1,7 +1,5 @@
 import { Router } from "express";
 import {
-  checkSeller,
-  checkSellerPermission,
   parseQuery,
   protect,
   uploadRateLimit,
@@ -24,15 +22,11 @@ import {
 
 const router = Router();
 
-const canUploadVideo = checkSellerPermission("video:upload");
-
 router.post(
   "/presign",
   protect,
   uploadRateLimit,
   validate(videoPresignSchema),
-  checkSeller,
-  canUploadVideo,
   presignVideo
 );
 

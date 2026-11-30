@@ -1,3 +1,5 @@
+import type { TransactionType } from "../../generated/prisma/enums";
+
 export interface SearchMeta {
   hasLocation: boolean;
   searchRadiusKm: number | null;
@@ -53,7 +55,7 @@ export interface SuggestionsScope {
   centerLat: number | null;
   centerLng: number | null;
   radiusKm: number | null;
-  transactionType: "SALE" | "RENT";
+  transactionType: TransactionType;
 }
 
 export interface SuggestionsFacets {

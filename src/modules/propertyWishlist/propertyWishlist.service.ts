@@ -2,7 +2,7 @@
 import { ApiError } from "../../utils";
 import { getPaginationParams, buildPagination } from "../../helpers";
 import { propertyCardSelect, toCard } from "../property/property.select";
-import { ListingStatus } from "../../generated/prisma/enums";
+import { ListingStatus, VerificationStatus } from "../../generated/prisma/enums";
 import { WishlistQueryInput } from "./propertyWishlist.validation";
 
 
@@ -11,6 +11,7 @@ const toggleWishlist = async (userId: string, propertyId: string) => {
     where: {
       id: propertyId,
       listingStatus: ListingStatus.PUBLISHED,
+      verificationStatus: VerificationStatus.VERIFIED,
     },
     select: { id: true },
   });

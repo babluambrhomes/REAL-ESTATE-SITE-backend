@@ -4,6 +4,7 @@ import redisConnection from "../../config/redis";
 import { buildCacheKey, withCache, getCacheVersion } from "../../helpers";
 import { SuggestionsQueryInput } from "./search.validation";
 import { PUBLIC_PROPERTY_STATUSES } from "../property/property.select";
+import type { TransactionType } from "../../generated/prisma/enums";
 import type {
   CityFacet,
   PropertyTypeFacet,
@@ -115,7 +116,7 @@ const asArray = <T>(value: unknown): T[] => {
 // ============================================================
 
 interface FacetScope {
-  transactionType: "SALE" | "RENT";
+  transactionType: TransactionType;
   hasGeo: boolean;
   hasCity: boolean;
   radiusKm: number;
@@ -136,6 +137,7 @@ const buildFacets = async (
   // structural instead of a thing three files have to remember.
   const conditions: Prisma.Sql[] = [
     Prisma.sql`p."listing_status" = 'PUBLISHED'`,
+    Prisma.sql`p."verification_status" = 'VERIFIED'`,
     Prisma.sql`p."property_status" IN (${Prisma.join(
       PUBLIC_PROPERTY_STATUSES.map((s) => Prisma.sql`'${s}'`)
     )})`,
@@ -258,7 +260,7 @@ const buildFacets = async (
 export const getSearchSuggestions = async (
   query: SuggestionsQueryInput
 ): Promise<SuggestionsResponse> => {
-  const transactionType: "SALE" | "RENT" = query.transactionType ?? "SALE";
+  const transactionType: TransactionType = query.transactionType ?? "SALE";
   const hasGeo = query.lat !== undefined && query.lng !== undefined;
   const hasCity = Boolean(query.city && query.city.trim().length > 0);
   const city = hasCity ? query.city!.trim() : null;

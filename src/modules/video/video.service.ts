@@ -13,11 +13,13 @@ import {
   videoPublicSelect,
 } from "../../helpers/video.helper";
 import { ApiError } from "../../utils";
+import {
+  assertIndividualPermission,
+  assertOrgPermission,
+} from "../../middlewares/rbac.middleware";
 import type { Prisma } from "../../generated/prisma/client";
 import {
   ListingStatus,
-  MemberScope,
-  MemberStatus,
   OrganizationStatus,
   SellerStatus,
   SellerType,
@@ -77,40 +79,85 @@ const buildVideoName = (originalName: string, videoId: string): string => {
   return `${sanitizeBaseName(originalName)}-${videoId}${ext}`;
 };
 
-const hasPropertyAccess = async (
+type VideoPermission = "video:upload" | "video:read" | "video:delete";
+
+/**
+ * Permissions are checked in the scope that OWNS the target, never in the
+ * scope named by a request header. Otherwise a member with video:upload in
+ * org A could upload onto org B's property where they only have read access.
+ */
+const assertIndividualVideoPermission = async (
   userId: string,
-  propertyId: string
-): Promise<boolean> => {
+  key: VideoPermission
+): Promise<void> => {
+  const seller = await prisma.sellerProfile.findFirst({
+    where: {
+      userId,
+      sellerType: SellerType.INDIVIDUAL,
+      sellerStatus: { notIn: [SellerStatus.DELETED, SellerStatus.SUSPENDED] },
+    },
+    select: { id: true },
+  });
+
+  if (!seller) {
+    throw new ApiError(403, "You do not have an active individual seller profile");
+  }
+
+  await assertIndividualPermission(userId, [key]);
+};
+
+const assertOrgVideoPermission = async (
+  userId: string,
+  organizationId: string,
+  key: VideoPermission
+): Promise<void> => {
+  const organization = await prisma.organization.findFirst({
+    where: { id: organizationId, status: OrganizationStatus.ACTIVE },
+    select: {
+      id: true,
+      sellerProfile: { select: { sellerStatus: true } },
+    },
+  });
+
+  if (!organization) {
+    throw new ApiError(403, "This organization is not active");
+  }
+
+  const sellerStatus = organization.sellerProfile?.sellerStatus;
+  if (
+    sellerStatus === SellerStatus.DELETED ||
+    sellerStatus === SellerStatus.SUSPENDED
+  ) {
+    throw new ApiError(403, "This organization's seller profile is not active");
+  }
+
+  await assertOrgPermission(userId, organizationId, [key]);
+};
+
+const assertPropertyVideoPermission = async (
+  userId: string,
+  propertyId: string,
+  key: VideoPermission
+): Promise<void> => {
   const property = await prisma.property.findFirst({
     where: { id: propertyId, listingStatus: { not: ListingStatus.DELETED } },
     select: { userId: true, organizationId: true },
   });
 
-  if (!property) return false;
-  if (!property.organizationId) return property.userId === userId;
+  if (!property) {
+    throw new ApiError(404, "Property not found or not accessible");
+  }
 
-  const organization = await prisma.organization.findFirst({
-    where: {
-      id: property.organizationId,
-      status: OrganizationStatus.ACTIVE,
-    },
-    select: { id: true },
-  });
+  if (property.organizationId) {
+    await assertOrgVideoPermission(userId, property.organizationId, key);
+    return;
+  }
 
-  if (!organization) return false;
-  if (property.userId === userId) return true;
+  if (property.userId !== userId) {
+    throw new ApiError(404, "Property not found or not accessible");
+  }
 
-  const membership = await prisma.member.findFirst({
-    where: {
-      userId,
-      contextId: property.organizationId,
-      scope: MemberScope.ORGANIZATION,
-      status: MemberStatus.ACTIVE,
-    },
-    select: { id: true },
-  });
-
-  return Boolean(membership);
+  await assertIndividualVideoPermission(userId, key);
 };
 
 const resolveVideoTarget = async (
@@ -135,10 +182,7 @@ const resolveVideoTarget = async (
   }
 
   if (input.propertyId) {
-    const hasAccess = await hasPropertyAccess(userId, input.propertyId);
-    if (!hasAccess) {
-      throw new ApiError(404, "Property not found or not accessible");
-    }
+    await assertPropertyVideoPermission(userId, input.propertyId, "video:upload");
 
     if (input.variantId) {
       const variant = await prisma.propertyVariant.findFirst({
@@ -195,6 +239,8 @@ const resolveVideoTarget = async (
       throw new ApiError(403, "This seller profile is not active");
     }
 
+    await assertIndividualVideoPermission(userId, "video:upload");
+
     return {
       entityType: VideoEntityType.SELLER,
       propertyId: null,
@@ -204,23 +250,7 @@ const resolveVideoTarget = async (
     };
   }
 
-  const membership = await prisma.member.findFirst({
-    where: {
-      userId,
-      contextId: input.organizationId!,
-      scope: MemberScope.ORGANIZATION,
-      status: MemberStatus.ACTIVE,
-      organization: { status: OrganizationStatus.ACTIVE },
-    },
-    select: { id: true },
-  });
-
-  if (!membership) {
-    throw new ApiError(
-      403,
-      "You are not an active member of this organization"
-    );
-  }
+  await assertOrgVideoPermission(userId, input.organizationId!, "video:upload");
 
   return {
     entityType: VideoEntityType.ORGANIZATION,
@@ -231,43 +261,51 @@ const resolveVideoTarget = async (
   };
 };
 
-const canManageVideo = async (
+const assertCanManageVideo = async (
   userId: string,
   video: {
     userId: string | null;
     propertyId: string | null;
     sellerId: string | null;
     organizationId: string | null;
-  }
-): Promise<boolean> => {
-  if (video.userId === userId) return true;
-
+  },
+  key: VideoPermission
+): Promise<void> => {
   if (video.propertyId) {
-    return hasPropertyAccess(userId, video.propertyId);
+    await assertPropertyVideoPermission(userId, video.propertyId, key);
+    return;
   }
 
   if (video.sellerId) {
     const seller = await prisma.sellerProfile.findUnique({
       where: { id: video.sellerId },
-      select: { userId: true },
+      select: { userId: true, sellerStatus: true },
     });
-    return seller?.userId === userId;
+
+    if (
+      !seller ||
+      seller.userId !== userId ||
+      seller.sellerStatus === SellerStatus.DELETED ||
+      seller.sellerStatus === SellerStatus.SUSPENDED
+    ) {
+      throw new ApiError(403, "You do not have access to this video");
+    }
+
+    await assertIndividualVideoPermission(userId, key);
+    return;
   }
 
   if (video.organizationId) {
-    const membership = await prisma.member.findFirst({
-      where: {
-        userId,
-        contextId: video.organizationId,
-        scope: MemberScope.ORGANIZATION,
-        status: MemberStatus.ACTIVE,
-      },
-      select: { id: true },
-    });
-    return Boolean(membership);
+    await assertOrgVideoPermission(userId, video.organizationId, key);
+    return;
   }
 
-  return false;
+  if (video.userId === userId) {
+    await assertIndividualVideoPermission(userId, key);
+    return;
+  }
+
+  throw new ApiError(403, "You do not have access to this video");
 };
 
 export const createVideoPresign = async (
@@ -390,8 +428,7 @@ export const getVideo = async (userId: string, videoId: string) => {
 
   if (!video) throw new ApiError(404, "Video not found");
 
-  const allowed = await canManageVideo(userId, video);
-  if (!allowed) throw new ApiError(403, "You do not have access to this video");
+  await assertCanManageVideo(userId, video, "video:read");
 
   return toVideoResponse(video);
 };
@@ -415,8 +452,7 @@ export const getVideoStatus = async (userId: string, videoId: string) => {
 
   if (!video) throw new ApiError(404, "Video not found");
 
-  const allowed = await canManageVideo(userId, video);
-  if (!allowed) throw new ApiError(403, "You do not have access to this video");
+  await assertCanManageVideo(userId, video, "video:read");
 
   return {
     id: video.id,
@@ -507,8 +543,7 @@ export const cancelVideo = async (userId: string, videoId: string) => {
 
   if (!video) throw new ApiError(404, "Video not found");
 
-  const allowed = await canManageVideo(userId, video);
-  if (!allowed) throw new ApiError(403, "You do not have access to this video");
+  await assertCanManageVideo(userId, video, "video:upload");
 
   if (
     video.status !== VideoStatus.WAITING &&
@@ -545,8 +580,7 @@ export const deleteVideo = async (userId: string, videoId: string) => {
 
   if (!video) throw new ApiError(404, "Video not found");
 
-  const allowed = await canManageVideo(userId, video);
-  if (!allowed) throw new ApiError(403, "You do not have access to this video");
+  await assertCanManageVideo(userId, video, "video:delete");
 
   await deleteMuxVideo(video);
   await prisma.video.delete({ where: { id: video.id } });

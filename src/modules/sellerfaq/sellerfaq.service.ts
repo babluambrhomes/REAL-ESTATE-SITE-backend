@@ -58,6 +58,15 @@ const createFaq = async (sellerId: string, data: CreateFaqInput) => {
 };
 
 const updateFaq = async (sellerId: string, id: string, data: UpdateFaqInput) => {
+  const faq = await prisma.sellerFaq.findFirst({
+    where: { id, sellerId },
+    select: { id: true },
+  });
+
+  if (!faq) {
+    throw new ApiError(404, "FAQ not found");
+  }
+
   try {
     return await prisma.sellerFaq.update({
       where: { id },

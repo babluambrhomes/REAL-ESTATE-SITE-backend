@@ -1,5 +1,5 @@
 import prisma from "../../config/prisma";
-import { ListingStatus } from "../../generated/prisma/enums";
+import { ListingStatus, VerificationStatus } from "../../generated/prisma/enums";
 import type { Prisma } from "../../generated/prisma/client";
 import {
   PUBLIC_PROPERTY_STATUSES,
@@ -21,6 +21,7 @@ export const compareProperties = async (input: ComparePropertiesInput) => {
       id: { in: propertyIds },
       listingStatus: ListingStatus.PUBLISHED,
       propertyStatus: { in: PUBLIC_PROPERTY_STATUSES },
+      verificationStatus: VerificationStatus.VERIFIED,
     },
     select: propertyCardSelect,
   });
@@ -80,6 +81,7 @@ export const suggestPropertyPairs = async (
   const where: Prisma.PropertyWhereInput = {
     listingStatus: ListingStatus.PUBLISHED,
     propertyStatus: { in: PUBLIC_PROPERTY_STATUSES },
+    verificationStatus: VerificationStatus.VERIFIED,
   };
 
   if (query.city) where.city = { equals: query.city, mode: "insensitive" };

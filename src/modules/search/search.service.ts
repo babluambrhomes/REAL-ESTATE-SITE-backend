@@ -98,6 +98,7 @@ const executeSearch = async (
   // enforceable instead of aspirational. Values are enum members, never user
   // input.
   conditions.push(Prisma.sql`p."listing_status" = 'PUBLISHED'`);
+  conditions.push(Prisma.sql`p."verification_status" = 'VERIFIED'`);
   conditions.push(
     Prisma.sql`p."property_status" IN (${Prisma.join(
       PUBLIC_PROPERTY_STATUSES.map((s) => Prisma.sql`'${s}'`)

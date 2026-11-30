@@ -13,6 +13,7 @@ import {
   protect,
   checkSeller,
   checkSellerVerified,
+  checkSellerPermission,
   validate,
   upload,
 } from "../../middlewares";
@@ -27,6 +28,7 @@ const router = Router();
 
 // :id UUID hona chahiye — warna Prisma raw error dekar 500 jayega
 const validateId = validate(postIdParamsSchema, "params");
+const canManagePost = checkSellerPermission("blogPost:manage");
 
 /**
  * A seller's own blog. Mounted at /api/v1/sellers/me/blog-posts.
@@ -49,6 +51,7 @@ router.post(
   "/",
   protect,
   checkSellerVerified,
+  canManagePost,
   validate(createBlogPostSchema),
   createPost
 );
@@ -57,6 +60,7 @@ router.patch(
   "/:id",
   protect,
   checkSellerVerified,
+  canManagePost,
   validateId,
   validate(updateBlogPostSchema),
   updatePost
@@ -66,18 +70,20 @@ router.patch(
   "/:id/status",
   protect,
   checkSellerVerified,
+  canManagePost,
   validateId,
   validate(changeStatusSchema),
   changePostStatus
 );
 
 // Soft delete — ARCHIVED, not a row removal. See SellerBlogPost.prisma.
-router.delete("/:id", protect, checkSellerVerified, validateId, archivePost);
+router.delete("/:id", protect, checkSellerVerified, canManagePost, validateId, archivePost);
 
 router.put(
   "/:id/cover",
   protect,
   checkSellerVerified,
+  canManagePost,
   validateId,
   upload.single("cover"),
   uploadCover
@@ -87,6 +93,7 @@ router.delete(
   "/:id/cover",
   protect,
   checkSellerVerified,
+  canManagePost,
   validateId,
   removeCover
 );

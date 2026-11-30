@@ -44,6 +44,30 @@ const authRateLimit = rateLimit({
   message: "Too many authentication attempts, please try again after 15 minutes",
 });
 
+// Preset: registration (alaag key taaki login budget na kha jaye)
+const registerRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 5,
+  message: "Too many registration attempts, please try again after 15 minutes",
+  keyBy: (req) => `register:${req.ip || "unknown"}`,
+});
+
+// Preset: refresh rotation (normal auth se zyada, par bounded)
+const refreshRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 30,
+  message: "Too many token refresh attempts, please try again after 15 minutes",
+  keyBy: (req) => `refresh:${req.ip || "unknown"}`,
+});
+
+// Preset: password reset (token brute-force/spam rokne ke liye)
+const passwordResetRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 5,
+  message: "Too many password reset attempts, please try again after 15 minutes",
+  keyBy: (req) => `reset:${req.ip || "unknown"}`,
+});
+
 // Preset: API routes (normal)
 const apiRateLimit = rateLimit({
   windowMs: 1 * 60 * 1000,
@@ -86,6 +110,9 @@ const uploadRateLimit = rateLimit({
 export {
   rateLimit,
   authRateLimit,
+  registerRateLimit,
+  refreshRateLimit,
+  passwordResetRateLimit,
   apiRateLimit,
   otpRateLimit,
   buyerQuestionRateLimit,

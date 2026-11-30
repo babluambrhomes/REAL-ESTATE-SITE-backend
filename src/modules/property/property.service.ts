@@ -260,6 +260,7 @@ const listPublicProperties = async (query: ListQueryInput) => {
     // for no benefit, since published listings are overwhelmingly AVAILABLE.
     listingStatus: ListingStatus.PUBLISHED,
     propertyStatus: { in: PUBLIC_PROPERTY_STATUSES },
+    verificationStatus: VerificationStatus.VERIFIED,
   };
 
   if (query.transactionType) where.transactionType = query.transactionType;
@@ -326,6 +327,7 @@ const listPublicProperties = async (query: ListQueryInput) => {
       // than written out here, so the raw path cannot drift from the Prisma
       // path. The values are enum members, never user input.
       'p."listing_status" = \'PUBLISHED\'',
+      'p."verification_status" = \'VERIFIED\'',
       // Interpolated, not parameterised: these are enum members fixed at
       // compile time, never user input.
       `p."property_status" IN (${PUBLIC_PROPERTY_STATUSES.map(
@@ -459,6 +461,7 @@ const getPublicProperty = async (slug: string, viewerId?: string) => {
       // a way around the list filter to reach a withdrawn or draft listing.
       listingStatus: ListingStatus.PUBLISHED,
       propertyStatus: { in: PUBLIC_PROPERTY_STATUSES },
+      verificationStatus: VerificationStatus.VERIFIED,
     },
     select: propertyDetailSelect,
   });
@@ -806,12 +809,22 @@ const verifyProperty = async (
   }
 
   const isVerified = verificationStatus === VerificationStatus.VERIFIED;
+  // A rejection (or a reset to PENDING) must not leave a published listing
+  // behind. VERIFIED deliberately leaves the seller's listing state alone so
+  // approval never silently republishes something the seller paused.
+  const listingStatus =
+    verificationStatus === VerificationStatus.REJECTED
+      ? ListingStatus.REJECTED
+      : verificationStatus === VerificationStatus.PENDING
+      ? ListingStatus.PAUSED
+      : undefined;
 
   return withVideoUrls(
     await prisma.property.update({
       where: { id: propertyId },
       data: {
         verificationStatus,
+        ...(listingStatus ? { listingStatus } : {}),
         verifiedBy: isVerified ? adminId : null,
         verifiedAt: isVerified ? new Date() : null,
       },
@@ -830,11 +843,18 @@ const setPropertyListingStatus = async (
 ) => {
   const property = await prisma.property.findUnique({
     where: { id: propertyId },
-    select: { id: true },
+    select: { id: true, verificationStatus: true },
   });
 
   if (!property) {
     throw new ApiError(404, "Property not found");
+  }
+
+  if (
+    listingStatus === ListingStatus.PUBLISHED &&
+    property.verificationStatus !== VerificationStatus.VERIFIED
+  ) {
+    throw new ApiError(409, "Only verified properties can be published");
   }
 
   return withVideoUrls(

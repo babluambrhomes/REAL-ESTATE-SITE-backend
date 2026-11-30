@@ -227,6 +227,8 @@ const getSellerOnboardingFields = async (
  * still sell in their own name, because that is not a second public presence
  * for the company.
  */
+
+
 const becomeSeller = async (userId: string, data: BecomeSellerInput) => {
   const { name, panNumber, aadhaarNumber, reraNumber, ...profileData } = data;
 
@@ -252,9 +254,9 @@ const becomeSeller = async (userId: string, data: BecomeSellerInput) => {
 
     const fullName = user?.person
       ? [user.person.firstName, user.person.lastName]
-          .filter(Boolean)
-          .join(" ")
-          .trim()
+        .filter(Boolean)
+        .join(" ")
+        .trim()
       : "";
 
     slugBase =
@@ -606,20 +608,20 @@ const listPublicSellers = async (query: ListPublicSellersQueryInput) => {
       const averageRating =
         ratings.length > 0
           ? Math.round(
-              (ratings.reduce((sum, item) => sum + item.rating, 0) /
-                ratings.length) *
-                100
-            ) / 100
+            (ratings.reduce((sum, item) => sum + item.rating, 0) /
+              ratings.length) *
+            100
+          ) / 100
           : null;
 
       const name =
         seller.sellerType === SellerType.ORGANIZATION
           ? organization?.name ?? seller.headline ?? "Organization"
           : [user?.person?.firstName, user?.person?.lastName]
-              .filter(Boolean)
-              .join(" ") ||
-            seller.headline ||
-            "Seller";
+            .filter(Boolean)
+            .join(" ") ||
+          seller.headline ||
+          "Seller";
 
       return {
         ...rest,

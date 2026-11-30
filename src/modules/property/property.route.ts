@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, Response, NextFunction } from "express";
 import {
   listProperties,
   getPublicProperty,
@@ -30,7 +30,8 @@ import {
   validate,
   upload,
 } from "../../middlewares";
-import { PermissionScope } from "../../generated/prisma/enums";
+import { ListingStatus, PermissionScope } from "../../generated/prisma/enums";
+import { AuthRequest } from "../../types";
 import {
   createPropertySchema,
   updatePropertySchema,
@@ -50,6 +51,40 @@ const canCreateProperty = checkSellerPermission("property:create");
 const canUpdateProperty = checkSellerPermission("property:update");
 const canDeleteProperty = checkSellerPermission("property:delete");
 const canPublishProperty = checkSellerPermission("property:publish");
+
+const verifyGuard = requirePermission(PermissionScope.PLATFORM, "property:verify");
+const rejectGuard = requirePermission(PermissionScope.PLATFORM, "property:reject");
+const publishGuard = requirePermission(PermissionScope.PLATFORM, "property:publish");
+const unpublishGuard = requirePermission(PermissionScope.PLATFORM, "property:unpublish");
+const deleteListingGuard = requirePermission(PermissionScope.PLATFORM, "property:delete");
+
+const guardForVerification = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  const status = (
+    req.body as { verificationStatus?: string }
+  ).verificationStatus;
+  return (status === "REJECTED" ? rejectGuard : verifyGuard)(req, res, next);
+};
+
+const guardForListingStatus = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  const status = (req.body as { listingStatus?: ListingStatus }).listingStatus;
+  const guard =
+    status === ListingStatus.PUBLISHED
+      ? publishGuard
+      : status === ListingStatus.REJECTED
+      ? rejectGuard
+      : status === ListingStatus.DELETED
+      ? deleteListingGuard
+      : unpublishGuard;
+  return guard(req, res, next);
+};
 
 router.get("/", listProperties);
 
@@ -81,8 +116,8 @@ router.post(
 router.get("/:id/variants/:variantId/brochure", protect, getBrochure);
 
 router.get("/admin", protect, requirePermission(PermissionScope.PLATFORM, "property:read"), adminListProperties);
-router.patch("/:id/verify", protect, requirePermission(PermissionScope.PLATFORM, "property:verify"), validate(verifyPropertySchema), verifyProperty);
-router.patch("/:id/listing-status", protect, requirePermission(PermissionScope.PLATFORM, "property:update"), validate(setListingStatusSchema), setPropertyListingStatus);
+router.patch("/:id/verify", protect, validate(verifyPropertySchema), guardForVerification, verifyProperty);
+router.patch("/:id/listing-status", protect, validate(setListingStatusSchema), guardForListingStatus, setPropertyListingStatus);
 
 
 
