@@ -107,6 +107,13 @@ const uploadRateLimit = rateLimit({
     `upload:${(req as AuthRequest).user?.id ?? req.ip ?? "unknown"}`,
 });
 
+const supportRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  maxRequests: 10,
+  message: "Too many support requests, please try again later",
+  keyBy: (req) => `support:${(req as AuthRequest).user?.id ?? req.ip ?? "anonymous"}`,
+});
+
 export {
   rateLimit,
   authRateLimit,
@@ -118,4 +125,5 @@ export {
   buyerQuestionRateLimit,
   leadRateLimit,
   uploadRateLimit,
+  supportRateLimit,
 };

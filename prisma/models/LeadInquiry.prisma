@@ -67,6 +67,9 @@ model LeadInquiry {
   assignedToMemberId String? @map("assigned_to_member_id") @db.Uuid
   assignedToMember   Member? @relation("LeadInquiryAssignee", fields: [assignedToMemberId], references: [id], onDelete: SetNull)
 
+  // Lead ke saare follow-ups (call/email/meeting/site visit)
+  followUps FollowUp[]
+
   // --- Contact Snapshot ---
   // Booking time ka contact info. User delete hone par bhi lead bacha rahe.
   name    String

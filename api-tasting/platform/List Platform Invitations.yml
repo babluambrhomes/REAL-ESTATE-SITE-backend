@@ -1,0 +1,19 @@
+info:
+  name: List Platform Invitations
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{base_url}}api/v1/platform/invitations"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -19,6 +19,8 @@ export { hashPassword, comparePassword } from "./password.helper";
 export { createOtp, verifyOtp, isOtpExpired, generateOtpCode } from "./otp.helper";
 
 export { getPaginationParams, buildPagination } from "./pagination.helper";
+
+export { generateRandomId } from "./generateRandomId.helper";
 export type { PaginationParams, PaginationResult, PaginatedResponse, PaginationMeta } from "./pagination.helper";
 
 export {

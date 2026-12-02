@@ -2,7 +2,7 @@ export { protect, optionalAuth, assertSessionAllowed } from "./auth.middleware";
 export { default as errorHandler } from "./error.middleware";
 export { default as upload, uploadDocument, uploadAny } from "./upload.middleware";
 export { default as validate, parseQuery } from "./validate.middleware";
-export { rateLimit, authRateLimit, registerRateLimit, refreshRateLimit, passwordResetRateLimit, apiRateLimit, otpRateLimit, buyerQuestionRateLimit, leadRateLimit, uploadRateLimit } from "./rateLimit.middleware";
+export { rateLimit, authRateLimit, registerRateLimit, refreshRateLimit, passwordResetRateLimit, apiRateLimit, otpRateLimit, buyerQuestionRateLimit, leadRateLimit, uploadRateLimit, supportRateLimit } from "./rateLimit.middleware";
 export {
   checkPermission,
   requirePermission,

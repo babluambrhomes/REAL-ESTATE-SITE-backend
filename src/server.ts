@@ -32,6 +32,8 @@ import blogPostPublicRouter from "./modules/blogPost/blogPost.public.route";
 import searchRouter from "./modules/search/search.route";
 import uploadRouter from "./modules/upload/upload.route";
 import videoRouter from "./modules/video/video.route";
+import supportRouter from "./modules/support/support.route";
+import supportPlatformRouter from "./modules/support/support.platform.route";
 import "./workers/email.worker";
 import handleWebhookRouter from "./modules/webhook/webhook.route";
 
@@ -52,10 +54,11 @@ initSocket(server);
 app.use(
   cors({
     origin: [
-      // process.env.CLIENT_URL ,
+
+      'https://chaps-outgrow-outsider.ngrok-free.dev',
       "http://localhost:3000",
       "http://localhost:3001",
-      'https://b7pvjf9h-5000.inc1.devtunnels.ms/',
+
     ],
     credentials: true,
   })
@@ -85,6 +88,8 @@ app.use("/api/v1/sellers/kyc", sellerKycRouter);
 app.use("/api/v1/seller-categories", sellerCategoryRouter);
 app.use("/api/v1/organizations", organizationRouter);
 app.use("/api/v1/platform", platformRouter);
+app.use("/api/v1/platform/support", supportPlatformRouter);
+app.use("/api/v1/support", supportRouter);
 app.use("/api/v1/properties", propertyCompareRouter);
 app.use("/api/v1/properties", propertyRouter);
 app.use("/api/v1/property-faqs", propertyFaqRouter);

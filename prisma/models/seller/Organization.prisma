@@ -124,6 +124,8 @@ model Organization {
   // Organization 1 ←→ Many LeadInquiries
   leadInquiries LeadInquiry[]
 
+  supportTickets SupportTicket[]
+
   @@index([createdBy])
   @@index([status])
   @@map("organizations")

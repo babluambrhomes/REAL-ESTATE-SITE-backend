@@ -212,6 +212,8 @@ model SellerProfile {
   // SellerProfile 1 ←→ Many BuyerQuestions
   buyerQuestions BuyerQuestion[]
 
+  supportTickets SupportTicket[]
+
   // Seller ke blog posts
   // SellerProfile 1 ←→ Many Blog Posts
   blogPosts SellerBlogPost[]

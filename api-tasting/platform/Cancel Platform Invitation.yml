@@ -1,0 +1,19 @@
+info:
+  name: Cancel Platform Invitation
+  type: http
+  seq: 10
+
+http:
+  method: DELETE
+  url: "{{base_url}}api/v1/platform/invitations/{{invitationId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

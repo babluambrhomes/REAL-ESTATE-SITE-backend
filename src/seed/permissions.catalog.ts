@@ -157,6 +157,10 @@ const PLATFORM_PERMISSIONS: PermissionDef[] = [
   permission("PLATFORM", "invitation", "read", "View Invitations", "View staff invitations"),
   permission("PLATFORM", "invitation", "manage", "Manage Invitations", "Invite and manage platform staff"),
 
+  // Support tickets
+  permission("PLATFORM", "supportTicket", "read", "View Support Tickets", "View support tickets raised by sellers and organizations"),
+  permission("PLATFORM", "supportTicket", "manage", "Manage Support Tickets", "Reply, assign and update support tickets, including creating tickets on behalf of users"),
+
   // Reports and analytics
   permission("PLATFORM", "report", "read", "View Reports", "View platform reports"),
   permission("PLATFORM", "report", "export", "Export Reports", "Export reports"),

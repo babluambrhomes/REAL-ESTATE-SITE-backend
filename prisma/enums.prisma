@@ -289,6 +289,24 @@ enum LeadSource {
   CONTACT // Contact page / general contact
 }
 
+// Lead follow-up ka medium (kaise follow up kiya gaya / karna hai)
+enum FollowUpType {
+  CALL
+  WHATSAPP
+  EMAIL
+  SITE_VISIT
+  MEETING
+  OTHER
+}
+
+// Follow-up ka current status
+enum FollowUpStatus {
+  PENDING // Abhi karna hai
+  DONE // Follow-up ho gaya
+  MISSED // Plan tha par nahi hua
+  CANCELLED // Cancel kar diya
+}
+
 // Seller blog post ka status
 enum BlogStatus {
   DRAFT // Draft me hai, publish nahi hua
@@ -333,4 +351,28 @@ enum VideoEntityType {
   PROPERTY
   SELLER
   ORGANIZATION
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_CUSTOMER
+  RESOLVED
+  CLOSED
+  REOPENED
+}
+
+enum SupportPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum SupportChannel {
+  WEB
+  EMAIL
+  PHONE
+  WHATSAPP
+  CHAT
 }

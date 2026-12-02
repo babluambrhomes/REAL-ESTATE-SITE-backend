@@ -1,0 +1,32 @@
+info:
+  name: Invite Platform Employee
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{base_url}}api/v1/platform/invitations"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "email": "employee@realestate.com",
+        "permissions": [
+          "property:read",
+          "property:verify",
+          "user:read",
+          "organization:read"
+        ],
+        "expiresInHours": 72
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

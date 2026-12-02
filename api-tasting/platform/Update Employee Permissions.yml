@@ -1,0 +1,30 @@
+info:
+  name: Update Employee Permissions
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/platform/members/{{memberId}}/permissions"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "permissions": [
+          "property:read",
+          "property:verify",
+          "user:read",
+          "organization:read"
+        ]
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

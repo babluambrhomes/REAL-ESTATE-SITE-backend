@@ -1,0 +1,19 @@
+info:
+  name: Delete Role
+  type: http
+  seq: 16
+
+http:
+  method: DELETE
+  url: "{{base_url}}api/v1/organizations/{{organizationId}}/roles/{{roleId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

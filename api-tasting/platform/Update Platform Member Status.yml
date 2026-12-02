@@ -1,0 +1,25 @@
+info:
+  name: Update Platform Member Status
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/platform/members/{{memberId}}/status"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "status": "SUSPENDED"
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

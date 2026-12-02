@@ -1,0 +1,45 @@
+// ============================================================
+// TABLE: LEAD FOLLOW-UPS
+// ============================================================
+// Har LeadInquiry ke multiple follow-ups ho sakte hain (call,
+// WhatsApp, email, meeting, site visit). Ek row = ek planned Ya
+// completed follow-up — purane logs history ke liye bachte hain.
+//
+// Lead delete hone par follow-ups bhi delete hote hain (Cascade).
+// Follow-up ka access LeadInquiry se decide hota hai — sellerId,
+// organizationId ya assignedToMemberId ke through (app layer).
+//
+// Relations:
+//   FollowUp Many ←→ 1 LeadInquiry (required)
+// ============================================================
+
+model FollowUp {
+  id String @id @default(uuid()) @db.Uuid
+
+  // --- Lead link ---
+  leadInquiryId String      @map("lead_inquiry_id") @db.Uuid
+  leadInquiry   LeadInquiry @relation(fields: [leadInquiryId], references: [id], onDelete: Cascade)
+
+  // --- Type / Status ---
+  type   FollowUpType   @default(CALL)
+  status FollowUpStatus @default(PENDING)
+
+  // --- Scheduling + notes ---
+  followUpDate DateTime @map("follow_up_date")
+  followUpTime DateTime @map("follow_up_time")
+  reminderTime DateTime @map("reminder_time")
+
+  message     String?   @db.Text
+  outcome     String?   @db.Text
+  completedAt DateTime? @map("completed_at")
+
+  // --- Timestamps ---
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Lead ke follow-ups date ke hisaab se
+  @@index([leadInquiryId, followUpDate])
+  // Upcoming / overdue queries
+  @@index([status, followUpDate])
+  @@map("follow_ups")
+}

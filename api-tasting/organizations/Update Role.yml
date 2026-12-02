@@ -1,0 +1,34 @@
+info:
+  name: Update Role
+  type: http
+  seq: 15
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/organizations/{{organizationId}}/roles/{{roleId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "roleName": "Senior Property Manager",
+        "description": "Can manage organization properties, leads and reports",
+        "permissions": [
+          "property:read",
+          "property:create",
+          "property:update",
+          "lead:read",
+          "lead:update",
+          "report:read"
+        ]
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

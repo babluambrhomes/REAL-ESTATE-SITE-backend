@@ -36,7 +36,8 @@ import {
 const router = Router();
 
 router.post("/register", registerRateLimit, validate(registerSchema), register);
-router.post("/login", authRateLimit, validate(loginSchema), login);
+router.post("/login", validate(loginSchema), login);
+// router.post("/login", authRateLimit, validate(loginSchema), login);
 router.post("/public-otp-verify", otpRateLimit, validate(verifyOtpSchema), publicOtpVerify);
 router.post("/private-otp-verify", protect, otpRateLimit, validate(confirmOtpSchema), privateOtpVerify);
 router.post("/refresh", refreshRateLimit, validate(refreshTokenSchema), refreshToken);
