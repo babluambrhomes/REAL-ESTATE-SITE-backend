@@ -1,22 +1,16 @@
 info:
-  name: Update Question Status
+  name: Seller Questions
   type: http
-  seq: 10
+  seq: 6
 
 http:
-  method: PATCH
-  url: "{{base_url}}api/v1/buyer-questions/seller/{{questionId}}/status"
+  method: GET
+  url: "{{base_url}}api/v1/central-questions/seller?page=1&limit=10"
   headers:
     - name: Authorization
       value: Bearer {{accessToken}}
     - name: x-organization-id
       value: "{{organizationId}}"
-  body:
-    type: json
-    data: |-
-      {
-          "status":  "CLOSED"
-      }
   auth: none
 
 settings:

@@ -11,7 +11,8 @@
  *   1. permissions       → roles banane ke liye DB me permission rows chahiye
  *   2. seller_categories → org/seller create ke liye active category chahiye
  *   3. role name sync    → purane system role naam naye constants par lane hain
- *   4. platform admin    → uski role ko PLATFORM permissions chahiye
+ *   4. platform row      → singleton Platform ka owner bootstrap admin hota hai
+ *   5. platform admin    → uski role ko PLATFORM permissions chahiye
  *
  * Sab steps idempotent hain — dobara chalana safe hai. Koi delete nahi hota.
  * Seed data alag files me hai: src/seed/permissions.catalog.ts aur
@@ -19,6 +20,10 @@
  */
 import prisma from "../src/config/prisma";
 import { hashPassword } from "../src/helpers/password.helper";
+import {
+  PLATFORM_SINGLETON_KEY,
+  getPlatformName,
+} from "../src/helpers/platform.helper";
 import {
   AccountOrigin,
   MemberScope,
@@ -136,7 +141,10 @@ interface RenamePlan {
  * karta aur Postgres 42P10 deta hai. Isliye pehle dhoondo, na mile to create.
  * Race ho to dobara dhoondo.
  */
-const ensurePlatformRole = async (createdBy: string): Promise<{ id: string }> => {
+const ensurePlatformRole = async (
+  createdBy: string,
+  platformId: string
+): Promise<{ id: string }> => {
   const where = {
     scope: RoleScope.PLATFORM,
     contextId: null,
@@ -150,6 +158,7 @@ const ensurePlatformRole = async (createdBy: string): Promise<{ id: string }> =>
     return await prisma.role.create({
       data: {
         ...where,
+        platformId,
         description: "Platform-wide administrator with every PLATFORM permission",
         isSystemRole: true,
         isDefault: false,
@@ -166,7 +175,8 @@ const ensurePlatformRole = async (createdBy: string): Promise<{ id: string }> =>
 
 const ensurePlatformMember = async (
   userId: string,
-  roleId: string
+  roleId: string,
+  platformId: string
 ): Promise<{ id: string }> => {
   const where = { scope: MemberScope.PLATFORM, contextId: null, userId };
 
@@ -175,7 +185,7 @@ const ensurePlatformMember = async (
 
   try {
     return await prisma.member.create({
-      data: { ...where, roleId, status: MemberStatus.ACTIVE },
+      data: { ...where, platformId, roleId, status: MemberStatus.ACTIVE },
       select: { id: true },
     });
   } catch (error) {
@@ -218,8 +228,20 @@ const seedPlatformAdmin = async (): Promise<void> => {
     update: {},
   });
 
-  console.log("Admin step 3/5: platform role ensure...");
-  const role = await ensurePlatformRole(admin.id);
+  console.log("Admin step 3/6: platform singleton ensure...");
+  const platform = await prisma.platform.upsert({
+    where: { singletonKey: PLATFORM_SINGLETON_KEY },
+    create: {
+      singletonKey: PLATFORM_SINGLETON_KEY,
+      name: getPlatformName(),
+      ownerId: admin.id,
+    },
+    update: {},
+    select: { id: true, name: true, ownerId: true },
+  });
+
+  console.log("Admin step 4/6: platform role ensure...");
+  const role = await ensurePlatformRole(admin.id, platform.id);
   await prisma.role.update({
     where: { id: role.id },
     data: {
@@ -228,7 +250,7 @@ const seedPlatformAdmin = async (): Promise<void> => {
     },
   });
 
-  console.log("Admin step 4/5: role permissions attach...");
+  console.log("Admin step 5/6: role permissions attach...");
   await prisma.rolePermission.createMany({
     data: platformPermissions.map((permission) => ({
       roleId: role.id,
@@ -237,8 +259,8 @@ const seedPlatformAdmin = async (): Promise<void> => {
     skipDuplicates: true,
   });
 
-  console.log("Admin step 5/5: platform membership ensure...");
-  const member = await ensurePlatformMember(admin.id, role.id);
+  console.log("Admin step 6/6: platform membership ensure...");
+  const member = await ensurePlatformMember(admin.id, role.id, platform.id);
   await prisma.member.update({
     where: { id: member.id },
     data: { roleId: role.id, status: MemberStatus.ACTIVE },
@@ -246,6 +268,9 @@ const seedPlatformAdmin = async (): Promise<void> => {
 
   console.log(
     `Platform admin ready: ${email} | role=${PLATFORM_ROLE_NAME} | permissions=${platformPermissions.length}`
+  );
+  console.log(
+    `Platform ready: ${platform.name} (${platform.id}) | owner=${platform.ownerId}`
   );
 };
 

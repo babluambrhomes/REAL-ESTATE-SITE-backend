@@ -1,5 +1,9 @@
 import prisma from "../../config/prisma";
-import { buildPagination, getPaginationParams } from "../../helpers";
+import {
+  buildPagination,
+  getPaginationParams,
+  getPlatformId,
+} from "../../helpers";
 import { ApiError } from "../../utils";
 import type {
   CreateHappyCustomerInput,
@@ -38,7 +42,8 @@ const listPublicHappyCustomers = async (
   query: HappyCustomerListQueryInput
 ) => {
   const { skip, take, page, limit } = getPaginationParams(query);
-  const where = { isActive: true };
+  const platformId = await getPlatformId();
+  const where = { isActive: true, platformId };
 
   const [items, total] = await Promise.all([
     prisma.happyCustomer.findMany({
@@ -59,15 +64,17 @@ const listPublicHappyCustomers = async (
 
 const listHappyCustomers = async (query: HappyCustomerListQueryInput) => {
   const { skip, take, page, limit } = getPaginationParams(query);
+  const platformId = await getPlatformId();
 
   const [items, total] = await Promise.all([
     prisma.happyCustomer.findMany({
+      where: { platformId },
       orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
       skip,
       take,
       select: platformHappyCustomerSelect,
     }),
-    prisma.happyCustomer.count(),
+    prisma.happyCustomer.count({ where: { platformId } }),
   ]);
 
   return {
@@ -77,8 +84,9 @@ const listHappyCustomers = async (query: HappyCustomerListQueryInput) => {
 };
 
 const getHappyCustomerById = async (id: string) => {
-  const item = await prisma.happyCustomer.findUnique({
-    where: { id },
+  const platformId = await getPlatformId();
+  const item = await prisma.happyCustomer.findFirst({
+    where: { id, platformId },
     select: platformHappyCustomerSelect,
   });
 
@@ -90,8 +98,10 @@ const getHappyCustomerById = async (id: string) => {
 const createHappyCustomer = async (data: CreateHappyCustomerInput) => {
   if (data.userId) await assertUserExists(data.userId);
 
+  const platformId = await getPlatformId();
+
   return prisma.happyCustomer.create({
-    data,
+    data: { ...data, platformId },
     select: platformHappyCustomerSelect,
   });
 };

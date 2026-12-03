@@ -38,6 +38,9 @@ model Role {
   contextId    String?       @map("context_id") @db.Uuid
   organization Organization? @relation(fields: [contextId], references: [id], onDelete: Cascade)
 
+  platformId String?   @map("platform_id") @db.Uuid
+  platform   Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
+
   // --- Role Info ---
   roleName    String  @map("role_name") // "Owner", "Admin", "Agent", "Super Admin"
   description String?
@@ -93,7 +96,7 @@ model Role {
   //   roles_scope_role_name_key             (context_id IS NULL)
   @@unique([scope, contextId, roleName], where: { contextId: { not: null } })
   @@unique([scope, roleName], where: { contextId: null })
-
+  @@index([platformId, roleName])
   @@index([contextId])
   @@index([createdBy])
   @@index([scope, roleName])

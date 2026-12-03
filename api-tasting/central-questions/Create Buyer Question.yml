@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{base_url}}api/v1/buyer-questions"
+  url: "{{base_url}}api/v1/central-questions"
   headers:
     - name: Authorization
       value: Bearer {{accessToken}}

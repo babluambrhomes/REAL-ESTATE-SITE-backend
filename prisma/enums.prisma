@@ -34,7 +34,6 @@ enum UserStatus {
 // User.status se ALAG hai: user ACTIVE ho sakta hai jabki uska
 // seller profile SUSPENDED ho sakta hai (platform ne seller ko ban kiya)
 
-
 enum SellerStatus {
   ACTIVE
   SUSPENDED // Platform ne seller profile temporarily band kiya
@@ -252,6 +251,12 @@ enum RatingStatus {
   HIDDEN // Moderation ne hata diya
 }
 
+enum LeadOwnerScope {
+  PLATFORM
+  SELLER
+  ORGANIZATION
+}
+
 // LeadInquiry ka type - teeno lead sources ek hi table me
 enum LeadType {
   GENERAL // Enquiry form / WhatsApp / Call / Callback / Contact
@@ -307,7 +312,13 @@ enum FollowUpStatus {
   CANCELLED // Cancel kar diya
 }
 
-// Seller blog post ka status
+// Blog post kis source se hai
+enum BlogPostSource {
+  SELLER
+  PLATFORM
+}
+
+// Blog post ka status
 enum BlogStatus {
   DRAFT // Draft me hai, publish nahi hua
   PUBLISHED // Live/profile pe dikh raha hai
@@ -315,7 +326,7 @@ enum BlogStatus {
 }
 
 // Blog post pe user ka interaction (sab ek hi table me)
-enum SellerBlogInteractionType {
+enum BlogInteractionType {
   LIKE
   DISLIKE
   COMMENT
@@ -328,13 +339,18 @@ enum BlogCommentStatus {
   HIDDEN // Hata diya
 }
 
-// Buyer ke sawal ka status (buyer → seller direct question)
-enum BuyerQuestionStatus {
-  PENDING // Buyer ne poocha, seller ne abhi jawab nahi diya
-  ANSWERED // Seller ne jawab de diya
-  CLOSED // Baat ho gayi / band kar diya
+// Central question kis type ka hai
+enum CentralQuestionType {
+  BUYER_SELLER // Buyer seller se poochta hai
+  SELLER_PLATFORM // Seller platform se poochta hai
 }
 
+// Central question ka status (single sawal-jawab)
+enum CentralQuestionStatus {
+  PENDING // Poocha gaya, abhi jawab nahi diya
+  ANSWERED // Jawab de diya
+  CLOSED // Baat ho gayi / band kar diya
+}
 
 enum VideoStatus {
   WAITING

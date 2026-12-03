@@ -21,6 +21,9 @@ model SupportTicket {
   sellerId String?        @map("seller_id") @db.Uuid
   seller   SellerProfile? @relation(fields: [sellerId], references: [id], onDelete: SetNull)
 
+  platformId String?   @map("platform_id") @db.Uuid
+  platform   Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
+
   assignedToUserId String? @map("assigned_to_user_id") @db.Uuid
   assignedToUser   User?   @relation("SupportTicketAssignee", fields: [assignedToUserId], references: [id], onDelete: SetNull)
 
@@ -40,6 +43,7 @@ model SupportTicket {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@index([platformId, status])
   @@index([email])
   @@index([status, createdAt])
   @@index([userId, createdAt])

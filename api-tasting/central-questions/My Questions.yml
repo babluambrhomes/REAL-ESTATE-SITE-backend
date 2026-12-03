@@ -1,11 +1,11 @@
 info:
-  name: Get My Question
+  name: My Questions
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: GET
-  url: "{{base_url}}api/v1/buyer-questions/me/{{questionId}}"
+  url: "{{base_url}}api/v1/central-questions/me?page=1&limit=10"
   headers:
     - name: Authorization
       value: Bearer {{accessToken}}

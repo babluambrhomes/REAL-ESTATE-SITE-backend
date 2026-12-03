@@ -76,7 +76,7 @@ router.patch(
   changePostStatus
 );
 
-// Soft delete — ARCHIVED, not a row removal. See SellerBlogPost.prisma.
+// Soft delete — ARCHIVED, not a row removal. See BlogPost.prisma.
 router.delete("/:id", protect, checkSellerVerified, canManagePost, validateId, archivePost);
 
 router.put(

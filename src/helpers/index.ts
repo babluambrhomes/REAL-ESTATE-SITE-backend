@@ -109,3 +109,13 @@ export {
 export type { ActivityAction, ActivityEntry } from "./leadInquiry.helper";
 
 export { buildDashboardSummary } from "./dashboard.helper";
+
+export {
+  PLATFORM_SINGLETON_KEY,
+  DEFAULT_PLATFORM_NAME,
+  getPlatform,
+  getPlatformOrThrow,
+  getPlatformId,
+  getPlatformName,
+} from "./platform.helper";
+export type { PlatformIdentity } from "./platform.helper";

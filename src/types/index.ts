@@ -8,7 +8,7 @@ import {
   VerificationStatus,
 } from "../generated/prisma/enums";
 
-export type WorkspaceType = "INDIVIDUAL" | "ORGANIZATION";
+export type WorkspaceType = "INDIVIDUAL" | "ORGANIZATION" | "PLATFORM";
 
 export interface WorkspaceRole {
   id: string;
@@ -23,7 +23,7 @@ export interface Workspace {
   sellerId: string | null;
   roles: WorkspaceRole[];
   permissions: string[];
-  verificationStatus: VerificationStatus;
+  verificationStatus: VerificationStatus | null;
 }
 
 export interface WorkspaceSummary {

@@ -18,8 +18,8 @@ const router = Router();
  * suffixes on collision rather than the random suffix generateSlug uses for
  * seller profiles, because these URLs are meant to stay readable.
  *
- * Drafts and archived posts never appear here: the service filters on
- * status PUBLISHED and sellerStatus ACTIVE.
+ * Drafts and archived posts never appear here. Seller posts must be PUBLISHED
+ * with an ACTIVE seller; platform articles only need to be PUBLISHED.
  */
 router.get("/", listPublicPosts);
 router.get("/:slug", validate(slugParamsSchema, "params"), getPublicPost);

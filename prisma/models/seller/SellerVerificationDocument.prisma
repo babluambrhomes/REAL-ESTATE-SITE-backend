@@ -35,16 +35,16 @@ model SellerVerificationDocument {
 
   // --- Owner Context (Exactly one set) ---
   // INDIVIDUAL seller ke docs → seller_id
-  sellerId       String?             @map("seller_id") @db.Uuid
-  seller         SellerProfile?      @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  sellerId String?        @map("seller_id") @db.Uuid
+  seller   SellerProfile? @relation(fields: [sellerId], references: [id], onDelete: Cascade)
 
   // ORGANIZATION seller ke docs → organization_id
-  organizationId String?             @map("organization_id") @db.Uuid
-  organization   Organization?       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   // --- Document Info ---
   docType      SellerDocumentType @map("doc_type")
-  title        String?            // "GST Certificate", "PAN Card"
+  title        String? // "GST Certificate", "PAN Card"
   fileUrl      String             @map("file_url")
   originalName String?            @map("original_name")
   mimeType     String?            @map("mime_type")
@@ -61,14 +61,14 @@ model SellerVerificationDocument {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  // Admin panel me pending docs query ke liye
-  @@index([sellerId, status])
-  @@index([organizationId, status])
-  @@index([docType])
   // Ek seller ek doc type ka sirf 1 record rakhega
   // Reject hone pe dobara upload = same record UPDATE (duplicate rows nahi)
   @@unique([sellerId, docType])
   // Ek org ek doc type ka sirf 1 record rakhega (centralized - copy nahi)
   @@unique([organizationId, docType])
+  // Admin panel me pending docs query ke liye
+  @@index([sellerId, status])
+  @@index([organizationId, status])
+  @@index([docType])
   @@map("seller_verification_documents")
 }

@@ -89,7 +89,7 @@ export const updateBlogPostSchema = z
 /**
  * Publishing / unpublishing / archiving.
  *
- * ARCHIVED is this model's soft delete (SellerBlogPost.prisma notes there is
+ * ARCHIVED is this model's soft delete (BlogPost.prisma notes there is
  * deliberately no `deletedAt` column), so DELETE /:id and `status: ARCHIVED`
  * mean the same thing. Both exist: the verb reads better in a UI, the status
  * lets a seller restore an archived post.

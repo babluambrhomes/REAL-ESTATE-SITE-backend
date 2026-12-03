@@ -25,6 +25,7 @@ import {
   isRefreshTokenValid,
   verifyRefreshToken,
   getLocationFromIP,
+  getPlatform,
 } from "../../helpers";
 import {
   OtpPurpose,
@@ -51,69 +52,76 @@ const canUseSellerProfile = (status: SellerStatus): boolean =>
   status !== SellerStatus.SUSPENDED && status !== SellerStatus.DELETED;
 
 const getWorkspaceSummary = async (userId: string): Promise<WorkspaceSummary> => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      person: { select: { firstName: true, lastName: true } },
-      sellerProfile: {
-        select: {
-          id: true,
-          sellerStatus: true,
-          verificationStatus: true,
+  const [user, platform] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        person: { select: { firstName: true, lastName: true } },
+        sellerProfile: {
+          select: {
+            id: true,
+            sellerStatus: true,
+            verificationStatus: true,
+          },
         },
-      },
-      memberships: {
-        where: {
-          status: MemberStatus.ACTIVE,
-          OR: [
-            {
-              scope: MemberScope.INDIVIDUAL,
-              contextId: null,
-            },
-            {
-              scope: MemberScope.ORGANIZATION,
-              contextId: { not: null },
-              organization: { is: { status: OrganizationStatus.ACTIVE } },
-            },
-          ],
-        },
-        select: {
-          scope: true,
-          organization: {
-            select: {
-              id: true,
-              name: true,
-              verificationStatus: true,
-              sellerProfile: {
-                select: {
-                  id: true,
-                  sellerStatus: true,
+        memberships: {
+          where: {
+            status: MemberStatus.ACTIVE,
+            OR: [
+              {
+                scope: MemberScope.INDIVIDUAL,
+                contextId: null,
+              },
+              {
+                scope: MemberScope.ORGANIZATION,
+                contextId: { not: null },
+                organization: { is: { status: OrganizationStatus.ACTIVE } },
+              },
+              {
+                scope: MemberScope.PLATFORM,
+                contextId: null,
+              },
+            ],
+          },
+          select: {
+            scope: true,
+            organization: {
+              select: {
+                id: true,
+                name: true,
+                verificationStatus: true,
+                sellerProfile: {
+                  select: {
+                    id: true,
+                    sellerStatus: true,
+                  },
                 },
               },
             },
-          },
-          role: {
-            select: {
-              id: true,
-              roleName: true,
-              rolePermissions: {
-                select: {
-                  permission: {
-                    select: {
-                      scope: true,
-                      resource: true,
-                      action: true,
+            role: {
+              select: {
+                id: true,
+                roleName: true,
+                rolePermissions: {
+                  select: {
+                    permission: {
+                      select: {
+                        scope: true,
+                        resource: true,
+                        action: true,
+                      },
                     },
                   },
                 },
               },
             },
           },
+          orderBy: { joinedAt: "desc" },
         },
-        orderBy: { joinedAt: "desc" },
       },
-    },
-  });
+    }),
+    getPlatform(),
+  ]);
 
   if (!user) return { workspaces: [], activeWorkspaceId: null };
 
@@ -191,16 +199,54 @@ const getWorkspaceSummary = async (userId: string): Promise<WorkspaceSummary> =>
   }
 
   const orgWorkspaceList = [...orgWorkspaces.values()];
+
+  const platformMemberships = user.memberships.filter(
+    (membership) => membership.scope === MemberScope.PLATFORM
+  );
+  let platformWorkspace: Workspace | null = null;
+  if (platform && platformMemberships.length > 0) {
+    const roles = new Map<string, Workspace["roles"][number]>();
+    const permissions = new Set<string>();
+
+    for (const membership of platformMemberships) {
+      roles.set(membership.role.id, {
+        id: membership.role.id,
+        name: membership.role.roleName,
+      });
+
+      for (const rp of membership.role.rolePermissions) {
+        if (rp.permission.scope !== PermissionScope.PLATFORM) continue;
+        permissions.add(`${rp.permission.resource}:${rp.permission.action}`);
+      }
+    }
+
+    platformWorkspace = {
+      id: platform.id,
+      type: "PLATFORM",
+      label: platform.name,
+      organizationId: null,
+      sellerId: null,
+      roles: [...roles.values()],
+      permissions: [...permissions],
+      verificationStatus: null,
+    };
+  }
+
   const workspaces = [
     ...(sellerWorkspace ? [sellerWorkspace] : []),
     ...orgWorkspaceList,
+    ...(platformWorkspace ? [platformWorkspace] : []),
   ];
 
   return {
     workspaces,
     activeWorkspaceId:
       sellerWorkspace?.id ??
-      (orgWorkspaceList.length === 1 ? orgWorkspaceList[0].id : null),
+      (orgWorkspaceList.length === 1
+        ? orgWorkspaceList[0].id
+        : orgWorkspaceList.length === 0
+          ? platformWorkspace?.id ?? null
+          : null),
   };
 };
 

@@ -1,5 +1,6 @@
 import prisma from "../../../config/prisma";
 import { ApiError } from "../../../utils";
+import { getPlatformId } from "../../../helpers";
 import { PermissionScope, RoleScope } from "../../../generated/prisma/enums";
 import {
   OWNER_ONLY_PLATFORM_PERMISSION_KEYS,
@@ -76,6 +77,7 @@ const ensurePrivateRole = async (
 ) => {
   assertAssignablePermissions(keys);
 
+  const platformId = await getPlatformId();
   const roleName = privateRoleName(email);
   const where = {
     scope: RoleScope.PLATFORM,
@@ -97,6 +99,7 @@ const ensurePrivateRole = async (
       role = await prisma.role.create({
         data: {
           ...where,
+          platformId,
           description: `Platform employee permissions for ${email}`,
           isSystemRole: false,
           isDefault: false,

@@ -96,10 +96,10 @@ const PLATFORM_PERMISSIONS: PermissionDef[] = [
   permission("PLATFORM", "siteVisit", "export", "Export Site Visits", "Export site visit data"),
 
   // Buyer Questions
-  permission("PLATFORM", "buyerQuestion", "read", "View All Questions", "View all buyer questions"),
-  permission("PLATFORM", "buyerQuestion", "answer", "Answer Questions", "Answer buyer questions"),
-  permission("PLATFORM", "buyerQuestion", "assign", "Assign Questions", "Assign questions"),
-  permission("PLATFORM", "buyerQuestion", "delete", "Delete Questions", "Delete buyer questions"),
+  permission("PLATFORM", "centralQuestion", "read", "View All Questions", "View all central questions"),
+  permission("PLATFORM", "centralQuestion", "answer", "Answer Questions", "Answer central questions"),
+  permission("PLATFORM", "centralQuestion", "assign", "Assign Questions", "Assign questions"),
+  permission("PLATFORM", "centralQuestion", "delete", "Delete Questions", "Delete central questions"),
 
   // Reviews and ratings
   permission("PLATFORM", "review", "read", "View Reviews", "View all reviews"),
@@ -217,9 +217,9 @@ const getSellerPermissions = (
   permission(scope, "siteVisit", "export", "Export Site Visits", "Export site visit data"),
 
   // Buyer Questions
-  permission(scope, "buyerQuestion", "read", "View Buyer Questions", "View questions on own listings"),
-  permission(scope, "buyerQuestion", "answer", "Answer Buyer Questions", "Answer buyer questions"),
-  permission(scope, "buyerQuestion", "delete", "Delete Buyer Questions", "Delete buyer questions"),
+  permission(scope, "centralQuestion", "read", "View Questions", "View questions on own listings"),
+  permission(scope, "centralQuestion", "answer", "Answer Questions", "Answer questions"),
+  permission(scope, "centralQuestion", "delete", "Delete Questions", "Delete questions"),
 
   // Seller profile
   permission(scope, "sellerProfile", "read", "View Seller Profile", "View own seller profile"),
@@ -296,7 +296,7 @@ const ORGANIZATION_PERMISSIONS: PermissionDef[] = [
   // Team assignment
   permission("ORGANIZATION", "lead", "assign", "Assign Leads", "Assign leads to team members"),
   permission("ORGANIZATION", "siteVisit", "assign", "Assign Site Visits", "Assign visits to team members"),
-  permission("ORGANIZATION", "buyerQuestion", "assign", "Assign Buyer Questions", "Assign questions to team members"),
+  permission("ORGANIZATION", "centralQuestion", "assign", "Assign Questions", "Assign questions to team members"),
 
   // Team activity
   permission("ORGANIZATION", "team", "read", "View Team Activity", "View team activity"),

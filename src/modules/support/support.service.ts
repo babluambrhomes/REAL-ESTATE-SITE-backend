@@ -4,6 +4,7 @@ import {
   getPaginationParams,
   buildPagination,
   generateRandomId,
+  getPlatformId,
   withUniqueRetry,
 } from "../../helpers";
 import { SupportTicketStatus } from "../../generated/prisma/enums";
@@ -47,12 +48,16 @@ const resolveContact = async (userId: string) => {
 };
 
 const createTicket = async (data: CreateSupportTicketInput, context: SupportRequesterContext) => {
-  const contact = await resolveContact(context.userId);
+  const [contact, platformId] = await Promise.all([
+    resolveContact(context.userId),
+    getPlatformId(),
+  ]);
 
   return withUniqueRetry(() =>
     prisma.supportTicket.create({
       data: {
         ticketNo: `TKT${generateRandomId()}`,
+        platformId,
         name: contact.name,
         email: contact.email,
         phone: contact.phone,
@@ -82,7 +87,7 @@ const createTicketAsSupport = async (data: CreateTicketAsSupportInput) => {
     phone = contact.phone;
   }
 
-  const [organization, seller, assignedUser] = await Promise.all([
+  const [organization, seller, assignedUser, platformId] = await Promise.all([
     data.organizationId
       ? prisma.organization.findUnique({
         where: { id: data.organizationId },
@@ -95,6 +100,7 @@ const createTicketAsSupport = async (data: CreateTicketAsSupportInput) => {
     data.assignedToUserId
       ? prisma.user.findUnique({ where: { id: data.assignedToUserId }, select: { id: true } })
       : Promise.resolve(null),
+    getPlatformId(),
   ]);
 
   if (data.organizationId && !organization) throw new ApiError(404, "Organization not found");
@@ -105,6 +111,7 @@ const createTicketAsSupport = async (data: CreateTicketAsSupportInput) => {
     prisma.supportTicket.create({
       data: {
         ticketNo: `TKT${generateRandomId()}`,
+        platformId,
         name,
         email,
         phone,
@@ -182,7 +189,8 @@ const submitFeedback = async (
 
 const listPlatformTickets = async (query: ListSupportTicketsQueryInput) => {
   const { skip, take, page, limit } = getPaginationParams(query);
-  const where = buildWhere(query);
+  const platformId = await getPlatformId();
+  const where = { ...buildWhere(query), platformId };
 
   const [tickets, total] = await Promise.all([
     prisma.supportTicket.findMany({ where, skip, take, orderBy: { createdAt: "desc" } }),
@@ -193,9 +201,18 @@ const listPlatformTickets = async (query: ListSupportTicketsQueryInput) => {
 };
 
 const getPlatformStats = async () => {
+  const platformId = await getPlatformId();
   const [byStatus, byPriority] = await Promise.all([
-    prisma.supportTicket.groupBy({ by: ["status"], _count: { _all: true } }),
-    prisma.supportTicket.groupBy({ by: ["priority"], _count: { _all: true } }),
+    prisma.supportTicket.groupBy({
+      by: ["status"],
+      where: { platformId },
+      _count: { _all: true },
+    }),
+    prisma.supportTicket.groupBy({
+      by: ["priority"],
+      where: { platformId },
+      _count: { _all: true },
+    }),
   ]);
 
   const statusCounts = Object.fromEntries(byStatus.map((row) => [row.status, row._count._all]));
@@ -220,7 +237,8 @@ const getPlatformStats = async () => {
 };
 
 const getTicketById = async (id: string) => {
-  const ticket = await prisma.supportTicket.findUnique({ where: { id } });
+  const platformId = await getPlatformId();
+  const ticket = await prisma.supportTicket.findFirst({ where: { id, platformId } });
   if (!ticket) throw new ApiError(404, "Support ticket not found");
   return ticket;
 };

@@ -10,8 +10,10 @@ import {
   VerificationStatus,
 } from "../../../generated/prisma/enums";
 import type { AuthUser } from "../../../types";
+import { getPlatformOrThrow } from "../../../helpers";
 
 const getSummary = async (user: AuthUser) => {
+  const platform = await getPlatformOrThrow();
   const [
     organizationsTotal,
     activeOrganizations,
@@ -56,9 +58,9 @@ const getSummary = async (user: AuthUser) => {
 
   return {
     workspace: {
-      id: "platform",
+      id: platform.id,
       type: "PLATFORM",
-      name: "Platform",
+      name: platform.name,
     },
     account: {
       status: user.status,

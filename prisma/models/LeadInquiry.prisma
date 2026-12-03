@@ -37,6 +37,8 @@ model LeadInquiry {
   // --- Type ---
   type LeadType
 
+  ownerScope LeadOwnerScope @default(SELLER) @map("owner_scope")
+
   // --- Source ---
   // Lead kahan se aaya (form/whatsapp/call/...)
   source LeadSource @default(ENQUIRY_FORM)
@@ -56,6 +58,9 @@ model LeadInquiry {
   // Lead kis organization ke liye hai (ORGANIZATION_INQUIRY me required)
   organizationId String?       @map("organization_id") @db.Uuid
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  platformId String?   @map("platform_id") @db.Uuid
+  platform   Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
 
   // Lead kis property se aayi (optional)
   propertyId String?   @map("property_id") @db.Uuid
@@ -88,7 +93,7 @@ model LeadInquiry {
   //   "byUserId":"uuid|null", "from":"NEW", "to":"CONTACTED", "note":"..." }
   // action: CREATED | STATUS_CHANGED | COMMENT_ADDED | ASSIGNED | RESCHEDULED | CANCELLED
   // App layer append + trim karta hai (last RECENT_ACTIVITY_LIMIT entries).
-  recentActivity Json @default("[]") @db.JsonB @map("recent_activity")
+  recentActivity Json @default("[]") @map("recent_activity") @db.JsonB
 
   // --- Organization Inquiry Fields ---
   // Free text (e.g. "50L - 1Cr") — app layer pe validate karna.
@@ -109,10 +114,13 @@ model LeadInquiry {
   confirmedAt DateTime? @map("confirmed_at")
   cancelledAt DateTime? @map("cancelled_at")
 
-  // --- Timestamps   ---
+  notifSend String[] @default([])
+
+  // --- Timestamps   --- 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@index([platformId, ownerScope, status, createdAt])
   // Seller / org inbox (status + recency)
   @@index([type, status, createdAt])
   @@index([sellerId, status, createdAt])

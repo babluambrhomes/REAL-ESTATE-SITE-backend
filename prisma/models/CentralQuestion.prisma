@@ -1,0 +1,99 @@
+// ============================================================
+// TABLE: CENTRAL QUESTIONS (Sawaal-Jawaab Hub)
+// ============================================================
+// Ek hi table me do tarah ke sawal-jawaab — `type` discriminator se alag:
+//   BUYER_SELLER    → Buyer seller se poochta hai (property/seller page se).
+//                     Ye buyer ka "lead" bhi hota hai.
+//   SELLER_PLATFORM → Seller platform se pooch/sawaal karta hai.
+//
+// Buying/selling ke liye login compulsory hai, isliye asker hamesha
+// kisi User ya SellerProfile se linked hota hai.
+//
+// Type-specific rules APP LAYER pe enforce hote hain (DB CHECK nahi):
+//   BUYER_SELLER    → userId required, sellerId required, platformId null,
+//                     propertyId optional, assignedToMemberId optional
+//   SELLER_PLATFORM → sellerId required (asker), platformId required,
+//                     userId null, propertyId/assignedToMemberId null
+//
+// - question + answer: asker ka sawal aur responder ka jawab
+// - answer sirf usi asker ko dikhta hai (dashboard me) —
+//   public/FAQ me convert karne ka koi feature nahi
+// - status: PENDING → ANSWERED → CLOSED
+//
+// Relations:
+//   CentralQuestion Many ←→ 0..1 User (buyer, BUYER_SELLER only)
+//   CentralQuestion Many ←→ 1 SellerProfile
+//   CentralQuestion Many ←→ 0..1 Platform (SELLER_PLATFORM only)
+//   CentralQuestion Many ←→ 0..1 Property (BUYER_SELLER only)
+//   CentralQuestion Many ←→ 0..1 Member (assignee, BUYER_SELLER only)
+//   CentralQuestion Many ←→ 0..1 User (answerer)
+// ============================================================
+
+model CentralQuestion {
+  id String @id @default(uuid()) @db.Uuid
+
+  // --- Type ---
+  type CentralQuestionType @default(BUYER_SELLER)
+
+  // --- Buyer Link (optional) ---
+  // Sirf BUYER_SELLER me set hota hai. Sawal poochne ke liye login
+  // compulsory hai. User delete hoga to uske saare sawaal bhi delete.
+  userId String? @map("user_id") @db.Uuid
+  user   User?   @relation("CentralQuestionBuyer", fields: [userId], references: [id], onDelete: Cascade)
+
+  // --- Seller Link (required) ---
+  // BUYER_SELLER me seller = receiver (jise sawal jata hai)
+  // SELLER_PLATFORM me seller = asker (jo platform se poochta hai)
+  // Seller delete ho to sawaal bhi uske saath chale jayenge
+  sellerId String        @map("seller_id") @db.Uuid
+  seller   SellerProfile @relation("CentralQuestionSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // --- Platform Link (optional) ---
+  // Sirf SELLER_PLATFORM me set hota hai (platform hi answer karta hai)
+  platformId String?   @map("platform_id") @db.Uuid
+  platform   Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
+
+  // --- Property Link (optional) ---
+  // Property page se poocha tab set hota hai; seller profile
+  // se poocha tab null rahega. Sirf BUYER_SELLER me.
+  propertyId String?   @map("property_id") @db.Uuid
+  property   Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  // --- Manual Assignment (optional) ---
+  // ORG seller: sawal org ke shared inbox me aata hai, phir kisi
+  // member ko assign kiya ja sakta hai.
+  // INDIVIDUAL seller / SELLER_PLATFORM ke liye hamesha NULL.
+  assignedToMemberId String? @map("assigned_to_member_id") @db.Uuid
+  assignedToMember   Member? @relation("CentralQuestionAssignee", fields: [assignedToMemberId], references: [id], onDelete: SetNull)
+
+  // --- Content ---
+  question String  @db.Text
+  answer   String? @db.Text
+
+  // --- Status ---
+  status CentralQuestionStatus @default(PENDING)
+
+  // --- Answerer / Status Timestamps ---
+  // Kis user ne jawab diya (seller org member ya platform staff)
+  answeredByUserId String?   @map("answered_by_user_id") @db.Uuid
+  answeredByUser   User?     @relation("CentralQuestionAnswerer", fields: [answeredByUserId], references: [id], onDelete: SetNull)
+  answeredAt       DateTime? @map("answered_at")
+
+  // --- Timestamps ---
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Type + status ke hisaab se unified inbox / filtering
+  @@index([type, status, createdAt])
+  // Buyer's dashboard (uske saare sawaal)
+  @@index([userId, createdAt])
+  // Seller ka inbox (unanswered pehle)
+  @@index([sellerId, status, createdAt])
+  // Platform inbox (seller → platform sawaal)
+  @@index([platformId, status, createdAt])
+  // Property-wise filtering
+  @@index([propertyId])
+  // "my questions" — assigned member ke hisaab se filter
+  @@index([assignedToMemberId, status])
+  @@map("central_questions")
+}

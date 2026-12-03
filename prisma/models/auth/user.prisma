@@ -37,10 +37,10 @@ model User {
   createdVideos Video[] @relation("VideoCreator")
 
   // Is user ne kaunsi organizations/sellers/documents verify kiye (platform staff)
-  verifiedOrganizations      Organization[]               @relation("VerifiedOrganization")
-  verifiedSellerProfiles     SellerProfile[]              @relation("VerifiedSeller")
-  verifiedOrgSellerProfiles  SellerProfile[]              @relation("VerifiedOrgSeller")
-  verifiedSellerDocuments    SellerVerificationDocument[] @relation("VerifiedDocument")
+  verifiedOrganizations     Organization[]               @relation("VerifiedOrganization")
+  verifiedSellerProfiles    SellerProfile[]              @relation("VerifiedSeller")
+  verifiedOrgSellerProfiles SellerProfile[]              @relation("VerifiedOrgSeller")
+  verifiedSellerDocuments   SellerVerificationDocument[] @relation("VerifiedDocument")
 
   // Platform staff ne kaunsi properties verify ki
   verifiedProperties Property[] @relation("VerifiedProperty")
@@ -54,14 +54,20 @@ model User {
   // User ne jo leads / inquiries / site visits bheje (sab ek hi table me)
   leadInquiries LeadInquiry[]
 
-  // User ne sellers ko directly pooche hue sawaal (seller ke jawab ke saath)
-  buyerQuestions BuyerQuestion[]
+  // User ne sellers ko directly pooche hue sawaal (buyer → seller)
+  centralQuestionsAsBuyer CentralQuestion[] @relation("CentralQuestionBuyer")
 
-  // User ne seller ke blog pe jo posts likhi (author)
-  blogPostsWritten SellerBlogPost[] @relation("BlogAuthor")
+  // User ne jo central questions ka jawab diya (seller/org/platform staff)
+  answeredCentralQuestions CentralQuestion[] @relation("CentralQuestionAnswerer")
+
+  // User ne blog posts jo likhi (author)
+  blogPostsWritten BlogPost[] @relation("BlogAuthor")
 
   // User ne blog posts pe jo interactions kiye (like/dislike/comment)
-  blogInteractions SellerBlogInteraction[]
+  blogInteractions BlogInteraction[]
+
+  // User jo platform ka owner hai
+  ownedPlatform Platform? @relation("PlatformOwner")
 
   // User ne kin properties ko like/wishlist kiya
   propertyLikes PropertyLike[]
@@ -74,10 +80,10 @@ model User {
   supportTicketsRequested SupportTicket[] @relation("SupportTicketRequester")
   supportTicketsAssigned  SupportTicket[] @relation("SupportTicketAssignee")
 
-  memberships          Member[]
-  createdRoles         Role[]
-  sentInvitations      Invitation[]   @relation("InvitedBy")
-  acceptedInvitations  Invitation[]   @relation("AcceptedByUser")
+  memberships         Member[]
+  createdRoles        Role[]
+  sentInvitations     Invitation[] @relation("InvitedBy")
+  acceptedInvitations Invitation[] @relation("AcceptedByUser")
 
   refreshTokens RefreshToken[]
 

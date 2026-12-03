@@ -1,5 +1,4 @@
 import type { Prisma } from "../../../generated/prisma/client";
-import { PLATFORM_ROLE_NAME } from "../../../seed/permissions.catalog";
 
 const permissionSelect = {
   resource: true,
@@ -59,7 +58,7 @@ const presentPermissions = (role: RoleWithPermissions) =>
     }))
     .sort((a, b) => a.key.localeCompare(b.key));
 
-const presentMember = (member: MemberWithRole) => ({
+const presentMember = (member: MemberWithRole, platformOwnerId: string) => ({
   id: member.id,
   status: member.status,
   joinedAt: member.joinedAt,
@@ -68,7 +67,7 @@ const presentMember = (member: MemberWithRole) => ({
   phone: member.user.phone,
   userStatus: member.user.status,
   person: member.user.person,
-  isOwner: member.role.roleName === PLATFORM_ROLE_NAME,
+  isOwner: member.userId === platformOwnerId,
   permissions: presentPermissions(member.role),
 });
 

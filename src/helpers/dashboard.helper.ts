@@ -1,6 +1,11 @@
 import prisma from "../config/prisma";
 import { getDocRequirements } from "../config/sellerKyc";
-import { ListingStatus, LeadStatus, VerificationStatus } from "../generated/prisma/enums";
+import {
+  LeadOwnerScope,
+  ListingStatus,
+  LeadStatus,
+  VerificationStatus,
+} from "../generated/prisma/enums";
 import type { Prisma } from "../generated/prisma/client";
 import { ownedPropertyWhere } from "./ownership.helper";
 import { ApiError } from "../utils";
@@ -78,10 +83,12 @@ const isFilled = (value: unknown): boolean => {
   return value !== null && value !== undefined;
 };
 
-const managedLeadScope = (ctx: SellerContext): Prisma.LeadInquiryWhereInput =>
-  ctx.organizationId
+const managedLeadScope = (ctx: SellerContext): Prisma.LeadInquiryWhereInput => ({
+  ownerScope: { not: LeadOwnerScope.PLATFORM },
+  ...(ctx.organizationId
     ? { organizationId: ctx.organizationId }
-    : { sellerId: ctx.sellerId, organizationId: null };
+    : { sellerId: ctx.sellerId, organizationId: null }),
+});
 
 const getDisplayName = (user: AuthUser): string => {
   const personName = [user.person?.firstName, user.person?.lastName]

@@ -1,5 +1,5 @@
 // ============================================================
-// TABLE: SELLER BLOG INTERACTIONS (Like / Dislike / Comment)
+// TABLE: BLOG INTERACTIONS (Like / Dislike / Comment)
 // ============================================================
 // Blog post pe user ka interaction - SAB EK HI TABLE ME:
 //   LIKE    → type = LIKE,    content = NULL
@@ -15,17 +15,17 @@
 // Comments ke liye nested replies (parentId self-relation) + moderation.
 //
 // Relations:
-//   SellerBlogInteraction Many ←→ 1 SellerBlogPost
-//   SellerBlogInteraction Many ←→ 1 User
-//   SellerBlogInteraction Many ←→ 1 SellerBlogInteraction (parent - replies)
+//   BlogInteraction Many ←→ 1 BlogPost
+//   BlogInteraction Many ←→ 1 User
+//   BlogInteraction Many ←→ 1 BlogInteraction (parent - replies)
 // ============================================================
 
-model SellerBlogInteraction {
+model BlogInteraction {
   id String @id @default(uuid()) @db.Uuid
 
   // --- Blog Post Link ---
-  blogPostId String         @map("blog_post_id") @db.Uuid
-  blogPost   SellerBlogPost @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+  blogPostId String   @map("blog_post_id") @db.Uuid
+  blogPost   BlogPost @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
 
   // --- User Link ---
   userId String @map("user_id") @db.Uuid
@@ -33,15 +33,15 @@ model SellerBlogInteraction {
 
   // --- Interaction Type ---
   // LIKE / DISLIKE / COMMENT
-  type SellerBlogInteractionType
+  type BlogInteractionType
 
   // --- Comment Content (sirf COMMENT type) ---
   content String? @db.Text
 
   // --- Reply Support (sirf COMMENT type) ---
-  parentId String?                 @map("parent_id") @db.Uuid
-  parent   SellerBlogInteraction?  @relation("BlogInteractionReplies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies  SellerBlogInteraction[] @relation("BlogInteractionReplies")
+  parentId String?           @map("parent_id") @db.Uuid
+  parent   BlogInteraction?  @relation("BlogInteractionReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  BlogInteraction[] @relation("BlogInteractionReplies")
 
   // --- Moderation (sirf COMMENT type) ---
   status BlogCommentStatus? @default(PENDING)
@@ -57,5 +57,5 @@ model SellerBlogInteraction {
 
   @@index([blogPostId, type])
   @@index([parentId])
-  @@map("seller_blog_interactions")
+  @@map("blog_interactions")
 }

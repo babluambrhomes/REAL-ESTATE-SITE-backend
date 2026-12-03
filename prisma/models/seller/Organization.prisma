@@ -80,8 +80,6 @@ model Organization {
   createdBy     String @map("created_by") @db.Uuid
   createdByUser User   @relation(fields: [createdBy], references: [id])
 
-
-
   // --- Timestamps ---
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -118,6 +116,10 @@ model Organization {
   // Organization 1 ←→ Many Properties
   properties Property[]
 
+  // Organization ke blog posts
+  // Organization 1 ←→ Many Blog Posts
+  blogPosts BlogPost[]
+
   videoUploads Video[] @relation("OrganizationVideos")
 
   // Organization ko aaye leads / inquiries / site visits
@@ -129,5 +131,4 @@ model Organization {
   @@index([createdBy])
   @@index([status])
   @@map("organizations")
-  
 }

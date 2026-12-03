@@ -19,7 +19,7 @@
 model Property {
   id String @id @default(uuid()) @db.Uuid
 
-  propertyCode String @unique  @map("property_code")
+  propertyCode String @unique @map("property_code")
 
   // --- Ownership: userId + organizationId ---
   // NOTE: pehle ek mandatory `sellerId` (SellerProfile FK) tha.
@@ -57,7 +57,7 @@ model Property {
   description String? @db.Text
 
   transactionType TransactionType @map("transaction_type")
-  propertyType    PropertyType  @default(APARTMENT)  @map("property_type")
+  propertyType    PropertyType    @default(APARTMENT) @map("property_type")
   propertyStatus  PropertyStatus  @default(AVAILABLE) @map("property_status")
 
   // --- Location ---
@@ -96,9 +96,8 @@ model Property {
 
   // --- Media ---
   // [{"url": "...", "isFeatured": true}, ...]
-  videos         Json @default("[]") @map("videos") @db.JsonB
-  images         Json?   @default("[]") @map("images") @db.JsonB
-
+  videos Json  @default("[]") @map("videos") @db.JsonB
+  images Json? @default("[]") @map("images") @db.JsonB
 
   // --- Legal & Docs ---
   reraNumber         String? @map("rera_number")
@@ -147,7 +146,7 @@ model Property {
 
   // --- Search Engine Columns (managed by triggers, not Prisma) ---
   // PostGIS geography point — auto-populated by trg_property_geog trigger
-  geog Unsupported("geography")?
+  geog         Unsupported("geography")?
   // Full-text search vector — auto-populated by trg_property_search_vector trigger
   searchVector Unsupported("tsvector")?
 
@@ -162,8 +161,8 @@ model Property {
   leadInquiries LeadInquiry[]
 
   // Is property page se pooche hue buyer sawaal
-  // Property 1 ←→ Many BuyerQuestions
-  buyerQuestions BuyerQuestion[]
+  // Property 1 ←→ Many CentralQuestions
+  centralQuestions CentralQuestion[]
 
   // BHK configurations (2 BHK, 3 BHK, 4 BHK...) alag price/metrics ke saath
   // Property 1 ←→ Many Variants
@@ -183,6 +182,12 @@ model Property {
   // Property 1 ←→ Many Ratings
   ratings PropertyRating[]
 
+  // NOTE: "public search" partial index (created_at DESC, sirf PUBLISHED
+  // + AVAILABLE/UNDER_OFFER) SCHEMA me nahi hai — Prisma ke partial index
+  // `where` me `in` support nahi hai (sirf equality aur `not`).
+  // Wo raw SQL se manage hota hai, migration me dekho:
+  //   prisma/migrations/<...>_property_listing_lifecycle/migration.sql
+
   @@index([userId])
   @@index([organizationId])
   @@index([listingStatus])
@@ -193,12 +198,5 @@ model Property {
   @@index([city])
   @@index([state])
   @@index([isFeatured])
-
-  // NOTE: "public search" partial index (created_at DESC, sirf PUBLISHED
-  // + AVAILABLE/UNDER_OFFER) SCHEMA me nahi hai — Prisma ke partial index
-  // `where` me `in` support nahi hai (sirf equality aur `not`).
-  // Wo raw SQL se manage hota hai, migration me dekho:
-  //   prisma/migrations/<...>_property_listing_lifecycle/migration.sql
-
   @@map("properties")
 }

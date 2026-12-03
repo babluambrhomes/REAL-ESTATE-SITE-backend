@@ -3,7 +3,11 @@ import path from "path";
 
 import prisma from "../../config/prisma";
 import { getMuxClient, getMuxCorsOrigin } from "../../config/mux";
-import { buildPagination, getPaginationParams } from "../../helpers";
+import {
+  buildPagination,
+  getPaginationParams,
+  getPlatformId,
+} from "../../helpers";
 import {
   buildPlaybackUrl,
   deleteMuxVideo,
@@ -326,6 +330,7 @@ export const createVideoPresign = async (
     throw new ApiError(400, "entityType does not match the selected target");
   }
 
+  const platformId = await getPlatformId();
   const videoId = crypto.randomUUID();
   const name = buildVideoName(input.name, videoId);
 
@@ -354,6 +359,7 @@ export const createVideoPresign = async (
     await prisma.video.create({
       data: {
         id: videoId,
+        platformId,
         userId,
         entityType: target.entityType,
         propertyId: target.propertyId,

@@ -20,7 +20,7 @@ model SellerFaq {
   answer   String @db.Text
 
   // --- Display ---
-  displayOrder Int @default(0) @map("display_order") // chhota = pehle dikhega
+  displayOrder Int     @default(0) @map("display_order") // chhota = pehle dikhega
   isActive     Boolean @default(true) @map("is_active")
 
   // --- Timestamps ---

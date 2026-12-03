@@ -1,19 +1,32 @@
 // ============================================================
-// TABLE: SELLER BLOG POSTS
+// TABLE: BLOG POSTS
 // ============================================================
-// Seller apne profile ke liye blog posts likh sakta hai.
-// Buyers ko seller ke baare me posts profile pe dikhenge.
+// Platform articles and seller blog posts share this table.
 //
 // Relations:
-//   SellerBlogPost Many ←→ 1 SellerProfile
+//   BlogPost Many ←→ 0..1 SellerProfile
+//   BlogPost Many ←→ 0..1 Organization
+//   BlogPost Many ←→ 0..1 Platform
+//   BlogPost Many ←→ 1 User (author)
 // ============================================================
 
-model SellerBlogPost {
+model BlogPost {
   id String @id @default(uuid()) @db.Uuid
 
-  // --- Seller Link ---
-  sellerId String        @map("seller_id") @db.Uuid
-  seller   SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  // --- Source ---
+  source BlogPostSource @default(SELLER)
+
+  // --- Seller Link (seller posts only) ---
+  sellerId String?        @map("seller_id") @db.Uuid
+  seller   SellerProfile? @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // --- Organization Link ---
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  // --- Platform Link (platform posts only) ---
+  platformId String?   @map("platform_id") @db.Uuid
+  platform   Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
 
   // --- Author Link ---
   // Post kis user ne likhi (profile + name show honge)
@@ -57,12 +70,15 @@ model SellerBlogPost {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Post pe user interactions (LIKE/DISLIKE/COMMENT)
-  // SellerBlogPost 1 ←→ Many Interactions
-  interactions SellerBlogInteraction[]
+  // BlogPost 1 ←→ Many Interactions
+  interactions BlogInteraction[]
 
   @@index([sellerId, status])
+  @@index([organizationId, status])
+  @@index([platformId, status])
+  @@index([source, status, publishedAt])
   @@index([authorId])
   @@index([slug])
   @@index([publishedAt])
-  @@map("seller_blog_posts")
+  @@map("blog_posts")
 }

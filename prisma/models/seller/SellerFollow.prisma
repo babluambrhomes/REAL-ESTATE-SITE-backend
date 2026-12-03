@@ -20,8 +20,8 @@ model SellerFollow {
   id String @id @default(uuid()) @db.Uuid
 
   // --- Who Follows ---
-  followerId String        @map("follower_id") @db.Uuid
-  follower   User          @relation("FollowsSeller", fields: [followerId], references: [id], onDelete: Cascade)
+  followerId String @map("follower_id") @db.Uuid
+  follower   User   @relation("FollowsSeller", fields: [followerId], references: [id], onDelete: Cascade)
 
   // --- Follow Target ---
   sellerId String        @map("seller_id") @db.Uuid

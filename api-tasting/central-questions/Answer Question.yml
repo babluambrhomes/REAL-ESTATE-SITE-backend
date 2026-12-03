@@ -1,19 +1,21 @@
 info:
-  name: Update My Question
+  name: Answer Question
   type: http
-  seq: 4
+  seq: 9
 
 http:
   method: PATCH
-  url: "{{base_url}}api/v1/buyer-questions/me/{{questionId}}"
+  url: "{{base_url}}api/v1/central-questions/seller/{{questionId}}/answer"
   headers:
     - name: Authorization
       value: Bearer {{accessToken}}
+    - name: x-organization-id
+      value: "{{organizationId}}"
   body:
     type: json
     data: |-
       {
-          "question":  "Is the price negotiable for the 3 BHK apartment with sea view?"
+          "answer":  "Yes, a 5 percent negotiation is possible for serious buyers."
       }
   auth: none
 

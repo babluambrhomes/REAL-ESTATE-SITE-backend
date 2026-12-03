@@ -1,7 +1,12 @@
 import crypto from "crypto";
 import prisma from "../../../config/prisma";
 import { ApiError } from "../../../utils";
-import { getPaginationParams, buildPagination } from "../../../helpers";
+import {
+  getPaginationParams,
+  buildPagination,
+  getPlatformId,
+  getPlatformOrThrow,
+} from "../../../helpers";
 import {
   InvitationStatus,
   InvitationType,
@@ -9,7 +14,6 @@ import {
   MemberStatus,
 } from "../../../generated/prisma/enums";
 import type { Prisma } from "../../../generated/prisma/client";
-import { PLATFORM_ROLE_NAME } from "../../../seed/permissions.catalog";
 import {
   AcceptPlatformInvitationInput,
   InvitePlatformEmployeeInput,
@@ -45,7 +49,8 @@ const listMembers = async (query: ListPlatformMembersQueryInput) => {
       : { status: { not: MemberStatus.REMOVED } }),
   };
 
-  const [members, total] = await Promise.all([
+  const [platform, members, total] = await Promise.all([
+    getPlatformOrThrow(),
     prisma.member.findMany({
       where,
       skip,
@@ -57,7 +62,7 @@ const listMembers = async (query: ListPlatformMembersQueryInput) => {
   ]);
 
   return {
-    data: members.map(presentMember),
+    data: members.map((member) => presentMember(member, platform.ownerId)),
     ...buildPagination(total, p, l),
   };
 };
@@ -99,12 +104,14 @@ const inviteEmployee = async (
   });
 
   const role = await ensurePrivateRole(email, data.permissions, actorUserId);
+  const platformId = await getPlatformId();
   const ttlHours = data.expiresInHours ?? DEFAULT_INVITE_TTL_HOURS;
   const expiresAt = new Date(Date.now() + ttlHours * 60 * 60 * 1000);
 
   const invitation = await prisma.invitation.create({
     data: {
       invitationType: InvitationType.PLATFORM_STAFF,
+      platformId,
       email,
       phone: data.phone,
       token: crypto.randomBytes(32).toString("hex"),
@@ -263,6 +270,8 @@ const acceptInvitation = async (
     throw new ApiError(409, "You are already a platform member");
   }
 
+  const platformId = await getPlatformId();
+
   await prisma.$transaction(async (tx) => {
     if (existingMember) {
       await tx.member.update({
@@ -274,6 +283,7 @@ const acceptInvitation = async (
         data: {
           scope: MemberScope.PLATFORM,
           contextId: null,
+          platformId,
           userId,
           roleId: invitation.roleId,
           status: MemberStatus.ACTIVE,
@@ -308,7 +318,9 @@ const loadEditableMember = async (memberId: string, actorUserId: string) => {
   });
 
   if (!member) throw new ApiError(404, "Platform member not found");
-  if (member.role.roleName === PLATFORM_ROLE_NAME) {
+
+  const platform = await getPlatformOrThrow();
+  if (member.userId === platform.ownerId) {
     throw new ApiError(403, "The platform owner cannot be modified");
   }
   if (member.userId === actorUserId) {
@@ -328,7 +340,9 @@ const reloadMember = async (memberId: string) => {
   });
 
   if (!member) throw new ApiError(404, "Platform member not found");
-  return presentMember(member);
+
+  const platform = await getPlatformOrThrow();
+  return presentMember(member, platform.ownerId);
 };
 
 const updateEmployeePermissions = async (

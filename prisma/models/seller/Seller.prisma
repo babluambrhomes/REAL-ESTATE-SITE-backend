@@ -61,7 +61,7 @@ model SellerProfile {
   //
   // @unique enforce karta hai: ek org ki sirf EK public seller profile ho
   // org banate waqt create hoti hai (owner ke through)
-  organizationId String? @unique @map("organization_id") @db.Uuid
+  organizationId String?       @unique @map("organization_id") @db.Uuid
   // Cascade: org delete → uski public profile bhi delete
   // (SET NULL nahi, warna CHECK constraint violate ho jayega)
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -69,7 +69,7 @@ model SellerProfile {
   // --- Category ---
   // Seller kya kaam karta hai (Builder, Broker, Consultant...)
   // INDIVIDUAL aur ORGANIZATION dono seller choose karte hain
-  categoryId String?        @map("category_id") @db.Uuid
+  categoryId String?         @map("category_id") @db.Uuid
   category   SellerCategory? @relation(fields: [categoryId], references: [id])
 
   // --- Scalar KYC Data ---
@@ -100,7 +100,7 @@ model SellerProfile {
   // ["residential", "commercial", "plots", ...]
   specializations Json? @default("[]") @db.JsonB
   // ["Hindi", "English", ...]
-  languages Json? @default("[]") @db.JsonB
+  languages       Json? @default("[]") @db.JsonB
 
   // --- Branding (Profile Page) ---
   // Seller page ka logo aur cover/banner photo (dono types ke liye canonical)
@@ -119,7 +119,7 @@ model SellerProfile {
   responseTimeMinutes Int?    @map("response_time_minutes") // average response time
   isAvailable         Boolean @default(true) @map("is_available")
   // {"hours": "10am-7pm", "off_days": ["sunday"], "note": "..."}
-  availabilityDetails Json? @default("{}") @map("availability_details") @db.JsonB
+  availabilityDetails Json?   @default("{}") @map("availability_details") @db.JsonB
 
   // --- Media ---
   // [{ "url": "...", "thumbnailUrl": "...", "title": "..." }]
@@ -139,7 +139,7 @@ model SellerProfile {
   // ["Best Agent 2025", "1000+ Deals Done", ...]
   achievements Json? @default("[]") @db.JsonB
   // ["facebook", "instagram", "linkedin", ...]
-  socialLinks Json? @default("[]") @db.JsonB
+  socialLinks  Json? @default("[]") @db.JsonB
 
   // --- Contact & Lead Preferences ---
   contactPhone        String? @map("contact_phone")
@@ -208,15 +208,15 @@ model SellerProfile {
   // SellerProfile 1 ←→ Many LeadInquiries
   leadInquiries LeadInquiry[]
 
-  // Buyers ne directly pooche hue sawaal (inbox)
-  // SellerProfile 1 ←→ Many BuyerQuestions
-  buyerQuestions BuyerQuestion[]
+  // Buyers ke direct sawaal (inbox) + seller ke platform ko bheje sawaal
+  // SellerProfile 1 ←→ Many CentralQuestions
+  centralQuestions CentralQuestion[] @relation("CentralQuestionSeller")
 
   supportTickets SupportTicket[]
 
   // Seller ke blog posts
   // SellerProfile 1 ←→ Many Blog Posts
-  blogPosts SellerBlogPost[]
+  blogPosts BlogPost[]
 
   videoUploads Video[] @relation("SellerVideos")
 

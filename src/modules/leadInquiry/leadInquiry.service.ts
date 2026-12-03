@@ -1,6 +1,10 @@
 import prisma from "../../config/prisma";
 import { ApiError } from "../../utils";
-import { buildPagination, getPaginationParams } from "../../helpers";
+import {
+  buildPagination,
+  getPaginationParams,
+  getPlatformId,
+} from "../../helpers";
 import {
   appendComment,
   buildActivity,
@@ -9,6 +13,7 @@ import {
 } from "../../helpers/leadInquiry.helper";
 import type { Prisma } from "../../generated/prisma/client";
 import {
+  LeadOwnerScope,
   LeadSource,
   LeadType,
   MemberStatus,
@@ -149,10 +154,12 @@ const mapLeadInquiry = (row: LeadInquiryRow) => {
   return { ...row, seller, user };
 };
 
-const managedScope = (ctx: SellerContext): Prisma.LeadInquiryWhereInput =>
-  ctx.organizationId
+const managedScope = (ctx: SellerContext): Prisma.LeadInquiryWhereInput => ({
+  ownerScope: { not: LeadOwnerScope.PLATFORM },
+  ...(ctx.organizationId
     ? { organizationId: ctx.organizationId }
-    : { sellerId: ctx.sellerId, organizationId: null };
+    : { sellerId: ctx.sellerId, organizationId: null }),
+});
 
 const buildWhere = (
   base: Prisma.LeadInquiryWhereInput,
@@ -321,11 +328,24 @@ const resolveTargets = async (data: {
   };
 };
 
+const leadOwnership = async (targets: {
+  sellerId?: string | null;
+  organizationId?: string | null;
+}) => ({
+  platformId: await getPlatformId(),
+  ownerScope: targets.organizationId
+    ? LeadOwnerScope.ORGANIZATION
+    : targets.sellerId
+      ? LeadOwnerScope.SELLER
+      : LeadOwnerScope.PLATFORM,
+});
+
 // --- create ---
 
 const createGeneralLead = async (userId: string, data: CreateGeneralLeadInput) => {
   const buyer = await resolveBuyer(userId, data);
   const targets = await resolveTargets(data);
+  const ownership = await leadOwnership(targets);
 
   return mapLeadInquiry(
     await prisma.leadInquiry.create({
@@ -333,6 +353,7 @@ const createGeneralLead = async (userId: string, data: CreateGeneralLeadInput) =
         type: LeadType.GENERAL,
         source: data.source ?? LeadSource.ENQUIRY_FORM,
         status: "NEW",
+        ...ownership,
         userId,
         sellerId: targets.sellerId,
         organizationId: targets.organizationId,
@@ -364,6 +385,10 @@ const createOrganizationInquiry = async (
   }
 
   const buyer = await resolveBuyer(userId, data);
+  const ownership = await leadOwnership({
+    organizationId: organization.id,
+    sellerId: organization.sellerProfile?.id ?? null,
+  });
   const now = new Date();
 
   return mapLeadInquiry(
@@ -372,6 +397,7 @@ const createOrganizationInquiry = async (
         type: LeadType.ORGANIZATION_INQUIRY,
         source: LeadSource.CONTACT,
         status: "NEW",
+        ...ownership,
         userId,
         organizationId: organization.id,
         sellerId: organization.sellerProfile?.id ?? null,
@@ -395,6 +421,7 @@ const createOrganizationInquiry = async (
 const createSiteVisit = async (userId: string, data: CreateSiteVisitInput) => {
   const buyer = await resolveBuyer(userId, data);
   const targets = await resolveTargets(data);
+  const ownership = await leadOwnership(targets);
 
   const startTime = data.startTime;
   const endTime = data.endTime ?? new Date(startTime.getTime() + VISIT_DURATION_MS);
@@ -405,6 +432,7 @@ const createSiteVisit = async (userId: string, data: CreateSiteVisitInput) => {
         type: LeadType.SITE_VISIT,
         source: data.source ?? LeadSource.ENQUIRY_FORM,
         status: "NEW",
+        ...ownership,
         userId,
         sellerId: targets.sellerId,
         organizationId: targets.organizationId,

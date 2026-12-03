@@ -1,14 +1,16 @@
 info:
-  name: Delete My Question
+  name: Get Seller Question
   type: http
-  seq: 5
+  seq: 8
 
 http:
-  method: DELETE
-  url: "{{base_url}}api/v1/buyer-questions/me/{{questionId}}"
+  method: GET
+  url: "{{base_url}}api/v1/central-questions/seller/{{questionId}}"
   headers:
     - name: Authorization
       value: Bearer {{accessToken}}
+    - name: x-organization-id
+      value: "{{organizationId}}"
   auth: none
 
 settings:
