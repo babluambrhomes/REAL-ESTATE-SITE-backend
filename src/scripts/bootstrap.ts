@@ -18,12 +18,12 @@
  * Seed data alag files me hai: src/seed/permissions.catalog.ts aur
  * src/seed/categories.catalog.ts. Yahan sirf executable logic hai.
  */
-import prisma from "../src/config/prisma";
-import { hashPassword } from "../src/helpers/password.helper";
+import prisma from "../config/prisma";
+import { hashPassword } from "../helpers/password.helper";
 import {
   PLATFORM_SINGLETON_KEY,
   getPlatformName,
-} from "../src/helpers/platform.helper";
+} from "../helpers/platform.helper";
 import {
   AccountOrigin,
   MemberScope,
@@ -31,12 +31,12 @@ import {
   PermissionScope,
   RoleScope,
   UserStatus,
-} from "../src/generated/prisma/enums";
+} from "../generated/prisma/enums";
 import {
   PERMISSIONS,
   PLATFORM_ROLE_NAME,
-} from "../src/seed/permissions.catalog";
-import { SELLER_CATEGORIES } from "../src/seed/categories.catalog";
+} from "../seed/permissions.catalog";
+import { SELLER_CATEGORIES } from "../seed/categories.catalog";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -100,7 +100,7 @@ const seedPermissions = async (): Promise<void> => {
 
   console.log(
     `Permissions seeded: ${PERMISSIONS.length} catalog entries | DB counts ` +
-      `PLATFORM=${counts[0]}, ORGANIZATION=${counts[1]}, INDIVIDUAL=${counts[2]}`
+    `PLATFORM=${counts[0]}, ORGANIZATION=${counts[1]}, INDIVIDUAL=${counts[2]}`
   );
 };
 

@@ -5,7 +5,7 @@ import {
   PLATFORM_PERMISSION_KEYS,
   ORGANIZATION_PERMISSION_KEYS,
   INDIVIDUAL_PERMISSION_KEYS,
-} from "../src/seed/permissions.catalog";
+} from "../seed/permissions.catalog";
 
 type Scope = "PLATFORM" | "ORGANIZATION" | "INDIVIDUAL";
 
