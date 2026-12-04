@@ -1,7 +1,0 @@
-info:
-  name: central-questions
-  type: folder
-  seq: 11
-
-request:
-  auth: inherit

@@ -55,10 +55,10 @@ model User {
   leadInquiries LeadInquiry[]
 
   // User ne sellers ko directly pooche hue sawaal (buyer → seller)
-  centralQuestionsAsBuyer CentralQuestion[] @relation("CentralQuestionBuyer")
+  commonQuestionsAsBuyer CommonQuestion[] @relation("CommonQuestionBuyer")
 
   // User ne jo central questions ka jawab diya (seller/org/platform staff)
-  answeredCentralQuestions CentralQuestion[] @relation("CentralQuestionAnswerer")
+  answeredCommonQuestions CommonQuestion[] @relation("CommonQuestionAnswerer")
 
   // User ne blog posts jo likhi (author)
   blogPostsWritten BlogPost[] @relation("BlogAuthor")

@@ -96,7 +96,7 @@ model Member {
   assignedLeadInquiries LeadInquiry[] @relation("LeadInquiryAssignee")
 
   // Central questions is member ko di gaye
-  assignedCentralQuestions CentralQuestion[] @relation("CentralQuestionAssignee")
+  assignedCommonQuestions CommonQuestion[] @relation("CommonQuestionAssignee")
 
   // NOTE: `name:` is deliberately NOT set on these. Prisma derives index
   // names for partial @@unique from the columns, and ignores a custom

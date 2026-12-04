@@ -1,0 +1,42 @@
+// ============================================================
+// TABLE: PLATFORMS
+// ============================================================
+// Single platform record (singleton). Seed creates it and links
+// the bootstrap admin user as the platform owner.
+//
+// Relations:
+//   Platform Many ←→ 1 User (owner)
+//   Platform 1 ←→ Many BlogPost (platform-authored articles)
+// ============================================================
+
+model Platform {
+  id String @id @default(uuid()) @db.Uuid
+
+  singletonKey String @unique @default("MAIN") @map("singleton_key")
+  name         String
+
+  ownerId String @unique @map("owner_id") @db.Uuid
+  owner   User   @relation("PlatformOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+
+  blogPosts BlogPost[]
+
+  // Seller → Platform sawaal (platform inka answer karta hai)
+  commonQuestions CommonQuestion[]
+
+  // Platform ke dynamic FAQs (ownerType = PLATFORM)
+  faqs CommonFaq[]
+
+  platformMembers        Member[]
+  platformRoles          Role[]
+  platformInvitations    Invitation[]
+  platformHappyCustomers HappyCustomer[]
+  platformSupportTickets SupportTicket[]
+  platformVideos         Video[]
+  platformFollowUps      FollowUp[]
+  platformLeadInquiries  LeadInquiry[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("platforms")
+}

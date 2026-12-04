@@ -83,11 +83,11 @@ const otpRateLimit = rateLimit({
 });
 
 // Preset: central question sawaal (per-user, sirf login user — spam rokne ke liye)
-const centralQuestionRateLimit = rateLimit({
+const commonQuestionRateLimit = rateLimit({
   windowMs: 60 * 60 * 1000,
   maxRequests: 5,
   message: "Too many questions asked, please try again later",
-  keyBy: (req) => `centralQuestion:${(req as AuthRequest).user?.id ?? "anonymous"}`,
+  keyBy: (req) => `commonQuestion:${(req as AuthRequest).user?.id ?? "anonymous"}`,
 });
 
 // Preset: lead create (per-user — call/whatsapp/form spam rokne ke liye)
@@ -122,7 +122,7 @@ export {
   passwordResetRateLimit,
   apiRateLimit,
   otpRateLimit,
-  centralQuestionRateLimit,
+  commonQuestionRateLimit,
   leadRateLimit,
   uploadRateLimit,
   supportRateLimit,

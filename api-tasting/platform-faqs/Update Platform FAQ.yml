@@ -1,0 +1,26 @@
+info:
+  name: Update Platform FAQ
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/platform/faqs/{{faqId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+          "answer":  "Updated answer for the FAQ.",
+          "isActive":  true
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

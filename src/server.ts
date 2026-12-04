@@ -21,13 +21,15 @@ import sellerKycRouter from "./modules/sellerkyc/kyc.route";
 import sellerCategoryRouter from "./modules/sellercategory/sellercategory.route";
 import organizationRouter from "./modules/organization/organization.route";
 import platformRouter from "./modules/platform/platform.route";
-import sellerFaqRouter from "./modules/sellerfaq/sellerfaq.route";
+import commonFaqRouter from "./modules/commonFaq/commonFaq.route";
+import commonFaqPlatformRouter from "./modules/commonFaq/commonFaq.platform.route";
+import commonFaqPublicRouter from "./modules/commonFaq/commonFaq.public.route";
 import propertyRouter from "./modules/property/property.route";
 import propertyCompareRouter from "./modules/propertyCompare/propertyCompare.route";
 import happyCustomerRouter from "./modules/happyCustomer/happyCustomer.route";
 import propertyFaqRouter from "./modules/propertyFaq/propertyFaq.route";
-import centralQuestionRouter from "./modules/centralQuestion/centralQuestion.route";
-import centralQuestionPlatformRouter from "./modules/centralQuestion/centralQuestion.platform.route";
+import commonQuestionRouter from "./modules/commonQuestion/commonQuestion.route";
+import commonQuestionPlatformRouter from "./modules/commonQuestion/commonQuestion.platform.route";
 import blogPostRouter from "./modules/blogPost/blogPost.route";
 import blogPostPublicRouter from "./modules/blogPost/blogPost.public.route";
 import blogPostPlatformRouter from "./modules/blogPost/blogPost.platform.route";
@@ -56,8 +58,7 @@ initSocket(server);
 app.use(
   cors({
     origin: [
-
-      'https://chaps-outgrow-outsider.ngrok-free.dev',
+      'https://backendapp.loca.lt',
       "http://localhost:3000",
       "http://localhost:3001",
 
@@ -83,7 +84,7 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/individual", individualRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/lead-inquiries", leadInquiryRouter);
-app.use("/api/v1/sellers/me/faqs", sellerFaqRouter);
+app.use("/api/v1/sellers/me/faqs", commonFaqRouter);
 app.use("/api/v1/sellers", sellerRouter);
 app.use("/api/v1/sellers/me/blog-posts", blogPostRouter);
 app.use("/api/v1/sellers/kyc", sellerKycRouter);
@@ -92,13 +93,15 @@ app.use("/api/v1/organizations", organizationRouter);
 app.use("/api/v1/platform/blog-posts", blogPostPlatformRouter);
 app.use("/api/v1/platform", platformRouter);
 app.use("/api/v1/platform/support", supportPlatformRouter);
+app.use("/api/v1/platform/faqs", commonFaqPlatformRouter);
 app.use("/api/v1/support", supportRouter);
 app.use("/api/v1/properties", propertyCompareRouter);
 app.use("/api/v1/properties", propertyRouter);
 app.use("/api/v1/property-faqs", propertyFaqRouter);
 app.use("/api/v1/happy-customers", happyCustomerRouter);
-app.use("/api/v1/platform/central-questions", centralQuestionPlatformRouter);
-app.use("/api/v1/central-questions", centralQuestionRouter);
+app.use("/api/v1/faqs", commonFaqPublicRouter);
+app.use("/api/v1/platform/common-questions", commonQuestionPlatformRouter);
+app.use("/api/v1/common-questions", commonQuestionRouter);
 app.use("/api/v1/blog-posts", blogPostPublicRouter);
 app.use("/api/v1/search", searchRouter);
 app.use("/api/v1/uploads", uploadRouter);

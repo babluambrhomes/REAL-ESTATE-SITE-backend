@@ -161,8 +161,8 @@ model Property {
   leadInquiries LeadInquiry[]
 
   // Is property page se pooche hue buyer sawaal
-  // Property 1 ←→ Many CentralQuestions
-  centralQuestions CentralQuestion[]
+  // Property 1 ←→ Many CommonQuestions
+  commonQuestions CommonQuestion[]
 
   // BHK configurations (2 BHK, 3 BHK, 4 BHK...) alag price/metrics ke saath
   // Property 1 ←→ Many Variants

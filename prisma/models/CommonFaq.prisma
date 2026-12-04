@@ -1,0 +1,54 @@
+// ============================================================
+// TABLE: COMMON FAQs (unified FAQ hub)
+// ============================================================
+// Ek hi table me do tarah ke FAQ — `ownerType` discriminator se alag:
+//   SELLER   → Seller apne public profile ke liye FAQ manage karta hai.
+//              Buyers ko seller ke baare me common sawaal-jawaab dikhte hain.
+//   PLATFORM → Platform staff site/help ke liye apne dynamic FAQs manage karta hai.
+//
+// Type-specific rules APP LAYER pe enforce hote hain:
+//   SELLER   → sellerId required, platformId null
+//   PLATFORM → platformId required, sellerId null
+//
+// Relations:
+//   CommonFaq Many ←→ 0..1 SellerProfile (SELLER only)
+//   CommonFaq Many ←→ 0..1 Platform (PLATFORM only)
+// ============================================================
+
+model CommonFaq {
+  id String @id @default(uuid()) @db.Uuid
+
+  // --- Owner Type ---
+  ownerType CommonFaqOwnerType @map("owner_type")
+
+  // --- Seller Link (optional) ---
+  // Sirf SELLER FAQs me set hota hai. Seller delete ho to uske
+  // FAQs bhi saath jayenge.
+  sellerId String?        @map("seller_id") @db.Uuid
+  seller   SellerProfile? @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // --- Platform Link (optional) ---
+  // Sirf PLATFORM FAQs me set hota hai (singleton platform).
+  platformId String?   @map("platform_id") @db.Uuid
+  platform   Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
+
+  // --- FAQ Content ---
+  question String
+  answer   String @db.Text
+
+  // --- Display ---
+  displayOrder Int     @default(0) @map("display_order") // chhota = pehle dikhega
+  isActive     Boolean @default(true) @map("is_active")
+
+  // --- Timestamps ---
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Public list + admin list filtering
+  @@index([ownerType, isActive, displayOrder])
+  // Seller profile / seller dashboard
+  @@index([sellerId, displayOrder])
+  // Platform FAQ manage / public
+  @@index([platformId, displayOrder])
+  @@map("common_faqs")
+}

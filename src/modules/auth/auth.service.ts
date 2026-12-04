@@ -460,6 +460,7 @@ const register = async (data: RegisterInput, userAgent?: string, ipAddress?: str
           phone,
           firstName
         },
+        otp: otp.plainCode  // dev only
       };
 
       // return createAuthResponse(existing, userAgent, ipAddress);
@@ -475,6 +476,8 @@ const register = async (data: RegisterInput, userAgent?: string, ipAddress?: str
     });
 
     const otp = await createOtp({ userId: newUser.id, identifier: phone, purpose: "PHONE_VERIFICATION" as OtpPurpose });
+
+    console.log(`OTP for phone ${phone}: ${otp.plainCode}`); // Log the OTP for testing purposes
     smsQueue.add("send-phone-otp", { to: phone, message: `Your AmbrHomes verification code is: ${otp.plainCode}. Valid for 10 minutes.` });
 
     // return createAuthResponse(newUser, userAgent, ipAddress);
@@ -488,6 +491,7 @@ const register = async (data: RegisterInput, userAgent?: string, ipAddress?: str
         phone,
         firstName
       },
+      otp: otp.plainCode  // dev only 
     };
   }
 
@@ -559,6 +563,7 @@ const login = async (data: LoginInput, userAgent?: string, ipAddress?: string) =
       message: "OTP sent to your phone",
       requiresOtp: true,
       verificationToken: generateAccessToken(user.id),
+      otp: otp.plainCode  // dev only 
     };
 
   }

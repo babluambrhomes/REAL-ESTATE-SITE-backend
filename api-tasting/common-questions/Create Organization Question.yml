@@ -1,0 +1,26 @@
+info:
+  name: Create Organization Question
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{base_url}}api/v1/common-questions"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+          "organizationId":  "{{organizationId}}",
+          "question":  "Do you provide home loan assistance?"
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

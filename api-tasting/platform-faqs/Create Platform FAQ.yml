@@ -1,0 +1,28 @@
+info:
+  name: Create Platform FAQ
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}api/v1/platform/faqs"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+          "question":  "How do I create an account?",
+          "answer":  "Click on Sign Up and follow the steps.",
+          "displayOrder":  1,
+          "isActive":  true
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

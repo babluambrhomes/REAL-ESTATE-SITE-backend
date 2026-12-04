@@ -95,6 +95,13 @@ model Organization {
   // aur phir org ki public profile hi nahi hoti.
   sellerProfile SellerProfile?
 
+  // Is organization ki seller profile ko mili ratings/reviews
+  // (seller profile pe hi rating hoti hai, org id attribution ke liye)
+  ratings SellerRating[]
+
+  // Is organization ko aaye sawaal (org profile ke through bhi ate hain)
+  commonQuestions CommonQuestion[]
+
   // Is organization ke members (Owner, Admin, Agent, etc.)
   // Organization 1 ←→ Many Members
   members Member[]

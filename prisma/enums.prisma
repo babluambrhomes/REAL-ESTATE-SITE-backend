@@ -340,16 +340,23 @@ enum BlogCommentStatus {
 }
 
 // Central question kis type ka hai
-enum CentralQuestionType {
-  BUYER_SELLER // Buyer seller se poochta hai
-  SELLER_PLATFORM // Seller platform se poochta hai
+enum CommonQuestionType {
+  BUYER_INDIVIDUAL // Buyer individual seller se poochta hai
+  BUYER_ORGANIZATION // Buyer organization seller se poochta hai
+  SELLER_PLATFORM // Seller (individual ya organization) platform se poochta hai
 }
 
 // Central question ka status (single sawal-jawab)
-enum CentralQuestionStatus {
+enum CommonQuestionStatus {
   PENDING // Poocha gaya, abhi jawab nahi diya
   ANSWERED // Jawab de diya
   CLOSED // Baat ho gayi / band kar diya
+}
+
+// FAQ kis entity ka hai
+enum CommonFaqOwnerType {
+  SELLER // Seller apne public profile ke liye
+  PLATFORM // Platform apni site/help ke liye
 }
 
 enum VideoStatus {

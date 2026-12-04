@@ -200,17 +200,17 @@ model SellerProfile {
   // (INDIVIDUAL seller ke followers; ORGANIZATION seller ke followers Organization pe)
   followers SellerFollow[]
 
-  // Seller apne liye create kiye FAQs
+  // Seller apne liye create kiye FAQs (CommonFaq ownerType = SELLER)
   // SellerProfile 1 ←→ Many FAQs
-  faqs SellerFaq[]
+  faqs CommonFaq[]
 
   // Seller profile / property form / site visit — sabhi leads ek hi table me
   // SellerProfile 1 ←→ Many LeadInquiries
   leadInquiries LeadInquiry[]
 
   // Buyers ke direct sawaal (inbox) + seller ke platform ko bheje sawaal
-  // SellerProfile 1 ←→ Many CentralQuestions
-  centralQuestions CentralQuestion[] @relation("CentralQuestionSeller")
+  // SellerProfile 1 ←→ Many CommonQuestions
+  commonQuestions CommonQuestion[] @relation("CommonQuestionSeller")
 
   supportTickets SupportTicket[]
 

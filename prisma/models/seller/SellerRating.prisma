@@ -14,6 +14,7 @@
 //
 // Relations:
 //   SellerRating Many ←→ 1 SellerProfile
+//   SellerRating Many ←→ 0..1 Organization (sirf ORGANIZATION seller ke liye)
 //   SellerRating Many ←→ 1 User (buyer/reviewer)
 // ============================================================
 
@@ -23,6 +24,15 @@ model SellerRating {
   // --- Seller Link ---
   sellerId String        @map("seller_id") @db.Uuid
   seller   SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // --- Organization Link (optional) ---
+  // Rating hamesha SellerProfile pe hoti hai — ORGANIZATION seller ki
+  // profile se organization_id yahan copy hota hai (attribution/filtering ke liye).
+  // INDIVIDUAL seller ke liye hamesha NULL.
+  // App layer rule: seller.sellerType === ORGANIZATION → organizationId required,
+  //                 INDIVIDUAL → organizationId null.
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
 
   // --- Buyer Link (reviewer) ---
   buyerId String @map("buyer_id") @db.Uuid
@@ -43,6 +53,7 @@ model SellerRating {
   // Ek buyer ek seller ko ek hi rating de sakta hai
   @@unique([sellerId, buyerId])
   @@index([sellerId, status])
+  @@index([organizationId, status])
   @@index([buyerId])
   @@map("seller_ratings")
 }
