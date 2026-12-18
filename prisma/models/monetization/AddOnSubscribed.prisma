@@ -6,17 +6,12 @@
 model AddOnSubscribed {
     id String @id @default(uuid()) @db.Uuid
 
-    // INDIVIDUAL => ownerId = seller_profiles.id
-    // ORGANIZATION => ownerId = organizations.id
-    ownerType SubscriptionOwnerType @map("owner_type")
-    ownerId   String                @map("owner_id") @db.Uuid
-
-    // Optional direct relations (ownerType+ownerId polymorphic source of truth)
+    // Owner (exactly one)
     sellerProfileId String?        @map("seller_profile_id") @db.Uuid
-    sellerProfile   SellerProfile? @relation("SellerProfileAddOnsSubscribed", fields: [sellerProfileId], references: [id], onDelete: SetNull)
+    sellerProfile   SellerProfile? @relation("SellerProfileAddOnsSubscribed", fields: [sellerProfileId], references: [id], onDelete: Cascade)
 
     organizationId String?       @map("organization_id") @db.Uuid
-    organization   Organization? @relation("OrganizationAddOnsSubscribed", fields: [organizationId], references: [id], onDelete: SetNull)
+    organization   Organization? @relation("OrganizationAddOnsSubscribed", fields: [organizationId], references: [id], onDelete: Cascade)
 
     addOnOptionId String      @map("add_on_option_id") @db.Uuid
     addOnOption   AddOnOption @relation(fields: [addOnOptionId], references: [id], onDelete: Restrict)
@@ -44,9 +39,8 @@ model AddOnSubscribed {
     createdAt DateTime @default(now()) @map("created_at")
     updatedAt DateTime @updatedAt @map("updated_at")
 
-    @@index([ownerType, ownerId, status])
-    @@index([sellerProfileId])
-    @@index([organizationId])
+    @@index([sellerProfileId, status])
+    @@index([organizationId, status])
     @@index([targetEntityId, status])
     @@index([endDate, status])
     @@index([createdByUserId])

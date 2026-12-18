@@ -1,23 +1,18 @@
 // ============================================================
-// TABLE: SUBSCRIPTIONS
+// TABLE: SUBSCRIPTION_PLAN_SUBSCRIBED
 // ============================================================
 // Seller/Organization ne jo plan actually liya hai (active subscription).
-// Owner: ownerType + ownerId (polymorphic; app layer validate karta hai).
+// Owner: sellerProfileId XOR organizationId (exactly one set; app/migration check).
 
 model SubscriptionPlanSubscribed {
   id String @id @default(uuid()) @db.Uuid
 
-  //   INDIVIDUAL   => ownerId = seller_profiles.id
-  //   ORGANIZATION => ownerId = organizations.id
-  ownerType SubscriptionOwnerType @map("owner_type")
-  ownerId   String                @map("owner_id") @db.Uuid
-
-  // Optional direct relations (ownerType+ownerId polymorphic source of truth)
+  // Owner (exactly one)
   sellerProfileId String?        @map("seller_profile_id") @db.Uuid
-  sellerProfile   SellerProfile? @relation("SellerProfileSubscriptionPlansSubscribed", fields: [sellerProfileId], references: [id], onDelete: SetNull)
+  sellerProfile   SellerProfile? @relation("SellerProfileSubscriptionPlansSubscribed", fields: [sellerProfileId], references: [id], onDelete: Cascade)
 
   organizationId String?       @map("organization_id") @db.Uuid
-  organization   Organization? @relation("OrganizationSubscriptionPlansSubscribed", fields: [organizationId], references: [id], onDelete: SetNull)
+  organization   Organization? @relation("OrganizationSubscriptionPlansSubscribed", fields: [organizationId], references: [id], onDelete: Cascade)
 
   planId String           @map("plan_id") @db.Uuid
   plan   SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
@@ -45,11 +40,9 @@ model SubscriptionPlanSubscribed {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@unique([ownerType, ownerId])
+  @@index([sellerProfileId, status])
+  @@index([organizationId, status])
   @@index([planId])
-  @@index([sellerProfileId])
-  @@index([organizationId])
-  @@index([ownerType, status])
   @@index([status])
   @@index([currentPeriodEnd])
   @@index([createdByUserId])

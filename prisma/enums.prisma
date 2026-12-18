@@ -426,12 +426,6 @@ enum SubscriptionStatus {
   EXPIRED // Period khatam ho gaya
 }
 
-// Subscription kis type ke owner ka hai
-enum SubscriptionOwnerType {
-  INDIVIDUAL // SellerProfile (individual) ka subscription
-  ORGANIZATION // Organization ka subscription
-}
-
 // Add-on ka category
 enum AddOnCategory {
   LISTING

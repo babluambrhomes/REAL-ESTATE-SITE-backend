@@ -5,10 +5,7 @@
 model Payment {
   id String @id @default(uuid()) @db.Uuid
 
-  // Ownership
-  ownerType SubscriptionOwnerType @map("owner_type")
-  ownerId   String                @map("owner_id") @db.Uuid
-
+  // Owner (exactly one)
   sellerProfileId String?        @map("seller_profile_id") @db.Uuid
   sellerProfile   SellerProfile? @relation("SellerProfilePayments", fields: [sellerProfileId], references: [id], onDelete: SetNull)
 
@@ -90,10 +87,9 @@ model Payment {
   @@unique([provider, providerOrderId])
   @@unique([provider, providerPaymentId])
   // Indexes
-  @@index([ownerType, ownerId, createdAt])
+  @@index([sellerProfileId, createdAt])
+  @@index([organizationId, createdAt])
   @@index([payerUserId])
-  @@index([sellerProfileId])
-  @@index([organizationId])
   @@index([status, createdAt])
   @@index([planId])
   @@index([addOnOptionId])
