@@ -1,0 +1,57 @@
+// ============================================================
+// TABLE: SUBSCRIPTIONS
+// ============================================================
+// Seller/Organization ne jo plan actually liya hai (active subscription).
+// Owner: ownerType + ownerId (polymorphic; app layer validate karta hai).
+
+model SubscriptionPlanSubscribed {
+  id String @id @default(uuid()) @db.Uuid
+
+  //   INDIVIDUAL   => ownerId = seller_profiles.id
+  //   ORGANIZATION => ownerId = organizations.id
+  ownerType SubscriptionOwnerType @map("owner_type")
+  ownerId   String                @map("owner_id") @db.Uuid
+
+  // Optional direct relations (ownerType+ownerId polymorphic source of truth)
+  sellerProfileId String?        @map("seller_profile_id") @db.Uuid
+  sellerProfile   SellerProfile? @relation("SellerProfileSubscriptionPlansSubscribed", fields: [sellerProfileId], references: [id], onDelete: SetNull)
+
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation("OrganizationSubscriptionPlansSubscribed", fields: [organizationId], references: [id], onDelete: SetNull)
+
+  planId String           @map("plan_id") @db.Uuid
+  plan   SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  // Plan se mirror (quick filter/audit); source of truth = plan
+  billingCycle BillingCycle @map("billing_cycle")
+
+  status SubscriptionStatus @default(ACTIVE) @map("status")
+
+  // Active period (ONE_TIME plan me end null ho sakta hai)
+  currentPeriodStart DateTime  @map("current_period_start")
+  currentPeriodEnd   DateTime? @map("current_period_end")
+
+  cancelAtPeriodEnd Boolean   @default(false) @map("cancel_at_period_end")
+  canceledAt        DateTime? @map("canceled_at")
+  endedAt           DateTime? @map("ended_at")
+  autoRenew         Boolean   @default(true) @map("auto_renew")
+
+  // Kisne create kiya (audit)
+  createdByUserId String? @map("created_by_user_id") @db.Uuid
+  createdByUser   User?   @relation("SubscriptionPlanSubscribedCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  payments Payment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([ownerType, ownerId])
+  @@index([planId])
+  @@index([sellerProfileId])
+  @@index([organizationId])
+  @@index([ownerType, status])
+  @@index([status])
+  @@index([currentPeriodEnd])
+  @@index([createdByUserId])
+  @@map("subscription_plan_subscribed")
+}

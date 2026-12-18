@@ -17,6 +17,7 @@ import individualRouter from "./modules/individual/individual.route";
 import userRouter from "./modules/user/user.route";
 import sellerRouter from "./modules/seller/seller.route";
 import leadInquiryRouter from "./modules/leadInquiry/leadInquiry.route";
+import followUpRouter from "./modules/followUp/followUp.route";
 import sellerKycRouter from "./modules/sellerkyc/kyc.route";
 import sellerCategoryRouter from "./modules/sellercategory/sellercategory.route";
 import organizationRouter from "./modules/organization/organization.route";
@@ -39,6 +40,7 @@ import videoRouter from "./modules/video/video.route";
 import supportRouter from "./modules/support/support.route";
 import supportPlatformRouter from "./modules/support/support.platform.route";
 import "./workers/email.worker";
+import "./workers/followUpReminder.worker";
 import handleWebhookRouter from "./modules/webhook/webhook.route";
 
 
@@ -58,10 +60,8 @@ initSocket(server);
 app.use(
   cors({
     origin: [
-      'https://backendapp.loca.lt',
-      "http://localhost:3000",
-      "http://localhost:3001",
-
+      process.env.PORTAL_URL || 'http://localhost:3001',
+      process.env.CLIENT_URL || 'http://localhost:3000',
     ],
     credentials: true,
   })
@@ -84,6 +84,7 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/individual", individualRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/lead-inquiries", leadInquiryRouter);
+app.use("/api/v1/follow-ups", followUpRouter);
 app.use("/api/v1/sellers/me/faqs", commonFaqRouter);
 app.use("/api/v1/sellers", sellerRouter);
 app.use("/api/v1/sellers/me/blog-posts", blogPostRouter);

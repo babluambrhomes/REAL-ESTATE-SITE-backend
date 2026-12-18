@@ -1,0 +1,104 @@
+// ============================================================
+// TABLE: PAYMENTS
+// ============================================================
+
+model Payment {
+  id String @id @default(uuid()) @db.Uuid
+
+  // Ownership
+  ownerType SubscriptionOwnerType @map("owner_type")
+  ownerId   String                @map("owner_id") @db.Uuid
+
+  sellerProfileId String?        @map("seller_profile_id") @db.Uuid
+  sellerProfile   SellerProfile? @relation("SellerProfilePayments", fields: [sellerProfileId], references: [id], onDelete: SetNull)
+
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation("OrganizationPayments", fields: [organizationId], references: [id], onDelete: SetNull)
+
+  payerUserId String @map("payer_user_id") @db.Uuid
+  payerUser   User   @relation("PaymentPayer", fields: [payerUserId], references: [id], onDelete: Restrict)
+
+  purpose PaymentPurpose @map("purpose")
+  status  PaymentStatus  @default(PENDING) @map("status")
+
+  // Item purchased
+  planId String?           @map("plan_id") @db.Uuid
+  plan   SubscriptionPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  addOnOptionId String?      @map("add_on_option_id") @db.Uuid
+  addOnOption   AddOnOption? @relation(fields: [addOnOptionId], references: [id], onDelete: SetNull)
+
+  // Target records created after payment
+  subscriptionPlanSubscribedId String?                    @map("subscription_plan_subscribed_id") @db.Uuid
+  subscriptionPlanSubscribed   SubscriptionPlanSubscribed? @relation(fields: [subscriptionPlanSubscribedId], references: [id], onDelete: SetNull)
+
+  addOnSubscribedId String?          @map("add_on_subscribed_id") @db.Uuid
+  addOnSubscribed   AddOnSubscribed? @relation(fields: [addOnSubscribedId], references: [id], onDelete: SetNull)
+
+  // -----------------------------------------------------------
+  // 💰 FINANCIALS & TAX BREAKDOWN (NEW & ESSENTIAL)
+  // -----------------------------------------------------------
+  subtotal       Decimal @default(0) @map("subtotal") @db.Decimal(12, 2) // Base Price (e.g. 1000)
+  taxAmount      Decimal @default(0) @map("tax_amount") @db.Decimal(12, 2) // GST 18% (e.g. 180)
+  discountAmount Decimal @default(0) @map("discount_amount") @db.Decimal(12, 2) // Promo discount
+  amount         Decimal @map("amount") @db.Decimal(12, 2) // Final Charged (1180)
+  currency       String  @default("INR") @map("currency")
+  couponCode     String? @map("coupon_code")
+
+  // -----------------------------------------------------------
+  // 🧾 INVOICE & BILLING INFO (NEW)
+  // -----------------------------------------------------------
+  invoiceNumber  String? @unique @map("invoice_number") // e.g. "INV-2025-00124"
+  invoiceUrl     String? @map("invoice_url") // S3 URL of PDF Invoice
+  customerGstin  String? @map("customer_gstin") // Organization's GSTIN for tax invoice
+  billingAddress Json?   @map("billing_address") @db.JsonB
+
+  // -----------------------------------------------------------
+  // 💳 GATEWAY & METHOD DETAILS
+  // -----------------------------------------------------------
+  provider          PaymentProvider @map("provider")
+  providerOrderId   String?         @map("provider_order_id") // Razorpay order_id
+  providerPaymentId String?         @map("provider_payment_id") // Razorpay payment_id
+  providerSignature String?         @map("provider_signature")
+
+  // Payment method (UPI, CARD, NETBANKING) for analytics & support
+  paymentMethod String? @map("payment_method") // e.g. "UPI", "CARD"
+
+  receipt        String? @unique @map("receipt")
+  idempotencyKey String? @unique @map("idempotency_key")
+
+  // -----------------------------------------------------------
+  // 🔄 REFUNDS (NEW)
+  // -----------------------------------------------------------
+  refundAmount     Decimal? @map("refund_amount") @db.Decimal(12, 2)
+  providerRefundId String?  @map("provider_refund_id") // e.g. Razorpay rfnd_xxx
+  refundReason     String?  @map("refund_reason") @db.Text
+
+  // Failure tracking
+  failureCode   String? @map("failure_code")
+  failureReason String? @map("failure_reason") @db.Text
+  metadata      Json?   @default("{}") @map("metadata") @db.JsonB
+
+  // Timestamps
+  paidAt     DateTime? @map("paid_at")
+  failedAt   DateTime? @map("failed_at")
+  refundedAt DateTime? @map("refunded_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([provider, providerOrderId])
+  @@unique([provider, providerPaymentId])
+  // Indexes
+  @@index([ownerType, ownerId, createdAt])
+  @@index([payerUserId])
+  @@index([sellerProfileId])
+  @@index([organizationId])
+  @@index([status, createdAt])
+  @@index([planId])
+  @@index([addOnOptionId])
+  @@index([subscriptionPlanSubscribedId])
+  @@index([addOnSubscribedId])
+  @@index([invoiceNumber])
+  @@map("payments")
+}

@@ -399,3 +399,73 @@ enum SupportChannel {
   WHATSAPP
   CHAT
 }
+
+// ============================================================
+// MONETIZATION
+// ============================================================
+
+// Plan/add-on kis audience ke liye hai
+enum TargetAudience {
+  INDIVIDUAL
+  ORGANIZATION
+  ALL
+}
+
+// Billing cycle - subscription monthly/yearly, add-on/boost one-time bhi ho sakta hai
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+  ONE_TIME
+}
+
+// Subscription ka current status
+enum SubscriptionStatus {
+  ACTIVE // Chalu hai
+  PAST_DUE // Payment pending/overdue
+  CANCELED // Cancel kar diya (period end tak active reh sakta hai)
+  EXPIRED // Period khatam ho gaya
+}
+
+// Subscription kis type ke owner ka hai
+enum SubscriptionOwnerType {
+  INDIVIDUAL // SellerProfile (individual) ka subscription
+  ORGANIZATION // Organization ka subscription
+}
+
+// Add-on ka category
+enum AddOnCategory {
+  LISTING
+  LEADS
+  TEAM
+  BOOST
+}
+
+enum AddOnSubscribedStatus {
+  ACTIVE
+  EXPIRED
+  CONSUMED
+}
+
+// ============================================================
+// PAYMENT ENUMS
+// ============================================================
+
+enum PaymentPurpose {
+  SUBSCRIPTION
+  ADD_ON
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum PaymentProvider {
+  RAZORPAY
+  STRIPE
+  MANUAL
+}

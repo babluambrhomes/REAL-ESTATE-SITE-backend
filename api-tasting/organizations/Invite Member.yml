@@ -11,14 +11,13 @@ http:
       value: Bearer {{accessToken}}
   body:
     type: json
-    data: |-
+    data: |+
       {
-          "email":  "priya.verma@example.com",
+          "email":  "jbabluverma@example.com",
           "phone":  "9876501234",
-          "roleId":  "{{roleId}}",
-          "expiresInHours":  72
+          "roleId":  "{{roleId}}"
       }
-  auth: none
+
 
 settings:
   encodeUrl: true

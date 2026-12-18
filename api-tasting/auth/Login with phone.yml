@@ -10,9 +10,8 @@ http:
     type: json
     data: |-
       {
-        "phone":"9876543210"
+        "phone":"9192939495"
       }
-  auth: none
 
 runtime:
   variables:

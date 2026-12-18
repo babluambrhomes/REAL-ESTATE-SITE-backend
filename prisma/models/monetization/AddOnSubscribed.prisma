@@ -1,0 +1,54 @@
+// ============================================================
+// TABLE: ADD_ON_SUBSCRIBED (Purchased Add-ons & Active Boosts)
+// ============================================================
+// User/Org ne jo add-on option khareeda hai (Quota ya Boost).
+
+model AddOnSubscribed {
+    id String @id @default(uuid()) @db.Uuid
+
+    // INDIVIDUAL => ownerId = seller_profiles.id
+    // ORGANIZATION => ownerId = organizations.id
+    ownerType SubscriptionOwnerType @map("owner_type")
+    ownerId   String                @map("owner_id") @db.Uuid
+
+    // Optional direct relations (ownerType+ownerId polymorphic source of truth)
+    sellerProfileId String?        @map("seller_profile_id") @db.Uuid
+    sellerProfile   SellerProfile? @relation("SellerProfileAddOnsSubscribed", fields: [sellerProfileId], references: [id], onDelete: SetNull)
+
+    organizationId String?       @map("organization_id") @db.Uuid
+    organization   Organization? @relation("OrganizationAddOnsSubscribed", fields: [organizationId], references: [id], onDelete: SetNull)
+
+    addOnOptionId String      @map("add_on_option_id") @db.Uuid
+    addOnOption   AddOnOption @relation(fields: [addOnOptionId], references: [id], onDelete: Restrict)
+
+    // Agar boost kisi specific property par laga hai toh propertyId yaha aayegi
+    targetEntityId String?   @map("target_entity_id") @db.Uuid // e.g. Property.id
+    targetProperty Property? @relation("PropertyAddOnsSubscribed", fields: [targetEntityId], references: [id], onDelete: SetNull)
+
+    // Quota Add-ons ke liye (e.g. 10 khareedi, 4 bachi)
+    totalQuantity     Int? @map("total_quantity")
+    remainingQuantity Int? @map("remaining_quantity")
+
+    // Boost Add-ons ke liye (Validity Start & End)
+    startDate DateTime  @default(now()) @map("start_date")
+    endDate   DateTime? @map("end_date")
+
+    status AddOnSubscribedStatus @default(ACTIVE) @map("status") // ACTIVE | EXPIRED | CONSUMED
+
+    // Kisne purchase kiya (audit)
+    createdByUserId String? @map("created_by_user_id") @db.Uuid
+    createdByUser   User?   @relation("AddOnSubscribedCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+    payments Payment[]
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@index([ownerType, ownerId, status])
+    @@index([sellerProfileId])
+    @@index([organizationId])
+    @@index([targetEntityId, status])
+    @@index([endDate, status])
+    @@index([createdByUserId])
+    @@map("add_on_subscribed")
+}

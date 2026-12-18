@@ -1,0 +1,65 @@
+// ============================================================
+// TABLE: ADD_ONS
+// ============================================================
+// Add-on catalog (quota packs + visibility boosts). Admin/platform define karta hai.
+
+model AddOn {
+  id String @id @default(uuid()) @db.Uuid
+
+  code         String         @unique @map("code") // e.g. PROPERTY_BOOST, EXTRA_PROPERTY
+  name         String         @map("name")
+  description  String?        @map("description") @db.Text
+  category     AddOnCategory  @map("category") // LISTING | LEADS | TEAM | BOOST
+  applicableTo TargetAudience @default(ALL) @map("applicable_to")
+  billingCycle BillingCycle   @default(ONE_TIME) @map("billing_cycle")
+
+  // Extra config (e.g. boost targetType, kya value badhegi) - admin extend kar sake
+  // e.g. {"targetType":"PROPERTY","value":{"propertyListings":true}}
+  config Json? @default("{}") @map("config") @db.JsonB
+
+  isActive  Boolean @default(true) @map("is_active")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  options AddOnOption[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([category, isActive])
+  @@index([applicableTo, isActive])
+  @@map("add_ons")
+}
+
+// ============================================================
+// TABLE: ADD_ON_OPTIONS (pricing tiers)
+// ============================================================
+// Ek add-on ke multiple tiers/prices (quantity ya duration based).
+
+model AddOnOption {
+  id String @id @default(uuid()) @db.Uuid
+
+  addOnId String @map("add_on_id") @db.Uuid
+  addOn   AddOn  @relation(fields: [addOnId], references: [id], onDelete: Cascade)
+
+  label        String? @map("label") // optional display label
+  price        Decimal @map("price") @db.Decimal(12, 2)
+  currency     String  @default("INR") @map("currency")
+  quantity     Int?    @map("quantity") // quota packs: e.g. 10 listings
+  durationDays Int?    @map("duration_days") // boosts/validity: e.g. 7, 15, 30
+
+  // Option-specific extra config (e.g. maxProperties, features for boost tier)
+  // e.g. {"maxProperties":5,"features":["priority_property_visibility"]}
+  config Json? @default("{}") @map("config") @db.JsonB
+
+  isActive  Boolean @default(true) @map("is_active")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  purchases AddOnSubscribed[]
+  payments  Payment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([addOnId, isActive])
+  @@map("add_on_options")
+}

@@ -9,7 +9,9 @@ http:
   headers:
     - name: Authorization
       value: Bearer {{accessToken}}
-  auth: none
+  body:
+    type: json
+    data: '{ "roleName":"Agent", "permissions":["property:read","lead:read"] }'
 
 settings:
   encodeUrl: true

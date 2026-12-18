@@ -3,7 +3,7 @@ variables:
   - name: base_url
     value: http://localhost:5000/
   - name: accessToken
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Ijg3Zjg3ZTlkLWMwMDktNGQ1Yi1iNTgwLWJkNmExYjAwY2QwNiIsImlhdCI6MTc5NTY3MzYxNSwiZXhwIjoxNzk2Mjc4NDE1fQ.0dlNMXnQReDe4v7_qQj2sg4WnMgn6umNGm1ckqPoMFk
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjIxNDg2NjFjLTNjNTktNGY1ZC05MTA0LWE1MmMxMTlmY2MyZiIsImlhdCI6MTc5NjY0NzQ4MiwiZXhwIjoxNzk3MjUyMjgyfQ.1AO6Pg0kp7qthXUTWeCV936qgVsVuoel_NWSf9cfaLM
   - name: adminAccessToken
     value: ""
   - name: resetToken
@@ -13,7 +13,7 @@ variables:
   - name: invitationToken
     value: ""
   - name: roleId
-    value: ""
+    value: b5d85591-9083-482e-abc1-3ed8026e85a8
   - name: userId
     value: ""
   - name: sellerId
@@ -21,9 +21,9 @@ variables:
   - name: sellerSlug
     value: rahul-sharma-properties
   - name: organizationId
-    value: ""
+    value: 4d2ac8c4-612d-42ab-a6f9-d8ec5183eb18
   - name: categoryId
-    value: ""
+    value: c1794765-eee2-409e-b780-db9900331a9a
   - name: propertyId
     value: ""
   - name: propertySlug

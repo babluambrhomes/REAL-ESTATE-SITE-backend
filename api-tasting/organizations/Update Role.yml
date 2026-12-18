@@ -1,7 +1,7 @@
 info:
   name: Update Role
   type: http
-  seq: 15
+  seq: 16
 
 http:
   method: PATCH
@@ -24,7 +24,6 @@ http:
           "report:read"
         ]
       }
-  auth: none
 
 settings:
   encodeUrl: true

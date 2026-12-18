@@ -10,13 +10,11 @@ http:
     type: json
     data: |-
       {
-          "email":  "rahul.sharma@example.com",
-          "password":  "Test@1234",
+          "email":  "jbabluverma@example.com",
+          "password":  "jbabluverma@",
           "firstName":  "Rahul",
           "lastName":  "Sharma"
       }
-  auth: none
-
 
 settings:
   encodeUrl: true

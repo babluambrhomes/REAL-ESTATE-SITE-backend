@@ -1,0 +1,27 @@
+info:
+  name: Cancel Follow-Up
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/follow-ups/{{followUpId}}/cancel"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: x-organization-id
+      value: "{{organizationId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "outcome": "Buyer unavailable"
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -48,6 +48,17 @@ import { welcomeTemplate } from "../../emails/templates/welcome";
 import { passwordResetLinkTemplate } from "../../emails/templates/password-reset";
 import { firebaseAuth } from "../../config/firebase";
 
+const otpPendingResponse = (
+  userId: string,
+  _purpose: OtpPurpose,
+  _channel: "email" | "phone",
+  _to: string,
+  plainCode: string
+) => ({
+  verificationToken: generateAccessToken(userId),
+  ...(process.env.NODE_ENV !== "production" ? { otp: plainCode } : {}),
+});
+
 const canUseSellerProfile = (status: SellerStatus): boolean =>
   status !== SellerStatus.SUSPENDED && status !== SellerStatus.DELETED;
 
@@ -257,19 +268,11 @@ const createAuthResponse = async (
 ) => {
   const { accessToken, refreshToken } = generateTokenPair(user.id);
   await storeRefreshToken(user.id, refreshToken, userAgent, ipAddress);
-  getLocationFromIP(user.id, ipAddress);
+  void getLocationFromIP(user.id, ipAddress);
   const { workspaces, activeWorkspaceId } = await getWorkspaceSummary(user.id);
   const person = await prisma.person.findUnique({
     where: { userId: user.id },
-    select: {
-      firstName: true,
-      lastName: true,
-      avatarUrl: true,
-      gender: true,
-      city: true,
-      state: true,
-      country: true,
-    },
+    select: { firstName: true, lastName: true, avatarUrl: true, gender: true, city: true, state: true, country: true },
   });
 
   return {
@@ -350,12 +353,9 @@ const register = async (data: RegisterInput, userAgent?: string, ipAddress?: str
 
   // --- Google Registration ---
   if (FbTokenId) {
-
-    // console.log("FbTokenId",FbTokenId)
     let decoded;
     try {
       decoded = await firebaseAuth.verifyIdToken(FbTokenId.trim());
-      // console.log("decoded",decoded)
     } catch {
       throw new ApiError(401, "Invalid or expired Google token");
     }
@@ -366,20 +366,16 @@ const register = async (data: RegisterInput, userAgent?: string, ipAddress?: str
     const googleName = decoded.name || null;
     const googlePhoto = decoded.picture || null;
 
-    const existingByGoogle = await prisma.user.findUnique({ where: { email: googleEmail } });
-    if (existingByGoogle) {
-      if (existingByGoogle.status === "SUSPENDED" || existingByGoogle.status === "DEACTIVATED") {
+    const existing = await prisma.user.findUnique({ where: { email: googleEmail } });
+    if (existing) {
+      if (existing.status === "SUSPENDED" || existing.status === "DEACTIVATED") {
         throw new ApiError(403, "Account is not accessible");
       }
-      return createAuthResponse(existingByGoogle, userAgent, ipAddress);
-    }
+      if (existing.status === "PENDING") throw new ApiError(403, "Please verify your account to continue");
 
-    const existingByEmail = await prisma.user.findUnique({ where: { email: googleEmail } });
-    if (existingByEmail) {
       const updated = await prisma.user.update({
-        where: { id: existingByEmail.id },
-        data: { googleId, emailVerified: true },
-        select: userSelect,
+        where: { id: existing.id },
+        data: { googleId: existing.googleId ?? googleId, emailVerified: true, status: UserStatus.ACTIVE },
       });
       return createAuthResponse(updated, userAgent, ipAddress);
     }
@@ -405,7 +401,9 @@ const register = async (data: RegisterInput, userAgent?: string, ipAddress?: str
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
       if (existing.status === "ACTIVE") throw new ApiError(409, "User already exists with this email");
-      if (existing.status === "SUSPENDED" || existing.status === "DEACTIVATED") throw new ApiError(403, "Account is not accessible");
+      if (existing.status === "SUSPENDED" || existing.status === "DEACTIVATED") {
+        throw new ApiError(403, "Account is not accessible");
+      }
 
       const hashedPassword = await hashPassword(password);
       const updated = await prisma.user.update({
@@ -418,17 +416,12 @@ const register = async (data: RegisterInput, userAgent?: string, ipAddress?: str
       const template = otpVerificationTemplate({ code: otp.plainCode, userName: email });
       emailQueue.add("send-otp-email", { to: email, subject: template.subject, html: template.html });
 
-      return createAuthResponse(updated, userAgent, ipAddress);
+      return otpPendingResponse(updated.id, "EMAIL_VERIFICATION" as OtpPurpose, "email", email, otp.plainCode);
     }
 
     const hashedPassword = await hashPassword(password);
     const newUser = await createUserWithProfile({
-      user: {
-        email,
-        hasPassword: hashedPassword,
-        status: UserStatus.PENDING,
-        accountOrigin: AccountOrigin.SELF_REGISTERED,
-      },
+      user: { email, hasPassword: hashedPassword, status: UserStatus.PENDING, accountOrigin: AccountOrigin.SELF_REGISTERED },
       firstName,
     });
 
@@ -436,7 +429,7 @@ const register = async (data: RegisterInput, userAgent?: string, ipAddress?: str
     const template = otpVerificationTemplate({ code: otp.plainCode, userName: email });
     emailQueue.add("send-otp-email", { to: email, subject: template.subject, html: template.html });
 
-    return createAuthResponse(newUser, userAgent, ipAddress);
+    return otpPendingResponse(newUser.id, "EMAIL_VERIFICATION" as OtpPurpose, "email", email, otp.plainCode);
   }
 
   // --- Phone Only Registration ---
@@ -444,58 +437,26 @@ const register = async (data: RegisterInput, userAgent?: string, ipAddress?: str
     const existing = await prisma.user.findUnique({ where: { phone } });
     if (existing) {
       if (existing.status === "ACTIVE") throw new ApiError(409, "User already exists with this phone number");
-      if (existing.status === "SUSPENDED" || existing.status === "DEACTIVATED") throw new ApiError(403, "Account is not accessible");
+      if (existing.status === "SUSPENDED" || existing.status === "DEACTIVATED") {
+        throw new ApiError(403, "Account is not accessible");
+      }
 
       const otp = await createOtp({ userId: existing.id, identifier: phone, purpose: "PHONE_VERIFICATION" as OtpPurpose });
-
-      console.log(`OTP for phone ${phone}: ${otp.plainCode}`); // Log the OTP for testing purposes
       smsQueue.add("send-phone-otp", { to: phone, message: `Your AmbrHomes verification code is: ${otp.plainCode}. Valid for 10 minutes.` });
 
-      return {
-        message: "OTP sent to your phone Number",
-        requiresOtp: true,
-        verificationToken: generateAccessToken(existing.id),
-        status: UserStatus.PENDING,
-        user: {
-          phone,
-          firstName
-        },
-        otp: otp.plainCode  // dev only
-      };
-
-      // return createAuthResponse(existing, userAgent, ipAddress);
+      return otpPendingResponse(existing.id, "PHONE_VERIFICATION" as OtpPurpose, "phone", phone, otp.plainCode);
     }
 
     const newUser = await createUserWithProfile({
-      user: {
-        phone,
-        status: UserStatus.PENDING,
-        accountOrigin: AccountOrigin.SELF_REGISTERED,
-      },
+      user: { phone, status: UserStatus.PENDING, accountOrigin: AccountOrigin.SELF_REGISTERED },
       firstName,
     });
 
     const otp = await createOtp({ userId: newUser.id, identifier: phone, purpose: "PHONE_VERIFICATION" as OtpPurpose });
-
-    console.log(`OTP for phone ${phone}: ${otp.plainCode}`); // Log the OTP for testing purposes
     smsQueue.add("send-phone-otp", { to: phone, message: `Your AmbrHomes verification code is: ${otp.plainCode}. Valid for 10 minutes.` });
 
-    // return createAuthResponse(newUser, userAgent, ipAddress);
-
-    return {
-      message: "OTP sent to your phone Number",
-      requiresOtp: true,
-      status: UserStatus.PENDING,
-      verificationToken: generateAccessToken(newUser.id),
-      user: {
-        phone,
-        firstName
-      },
-      otp: otp.plainCode  // dev only 
-    };
+    return otpPendingResponse(newUser.id, "PHONE_VERIFICATION" as OtpPurpose, "phone", phone, otp.plainCode);
   }
-
-
 
   throw new ApiError(400, "Invalid registration data");
 };
@@ -505,24 +466,18 @@ const login = async (data: LoginInput, userAgent?: string, ipAddress?: string) =
 
   // --- Google Login ---
   if (FbTokenId) {
-    //  console.log("FbTokenId",FbTokenId)
     let decoded;
     try {
-      // console.log('decoded loaded')
       decoded = await firebaseAuth.verifyIdToken(FbTokenId.trim());
-      //  console.log("decoded data",decoded)
-    } catch (error) {
-      // console.error("Firebase verifyIdToken error:", error);
-
+    } catch {
       throw new ApiError(401, "Invalid or expired Google token");
     }
 
     const googleEmail = decoded.email;
     if (!googleEmail) throw new ApiError(400, "Email not available from Google account");
 
-    let user = await prisma.user.findUnique({ where: { email: googleEmail } });
+    const user = await prisma.user.findUnique({ where: { email: googleEmail } });
     if (!user) throw new ApiError(404, "No account found. Please register first.");
-
     if (user.status === "SUSPENDED") throw new ApiError(403, "Account has been suspended");
     if (user.status === "DEACTIVATED") throw new ApiError(403, "Account has been deactivated");
     if (user.status === "PENDING") throw new ApiError(403, "Please verify your account to continue");
@@ -545,7 +500,7 @@ const login = async (data: LoginInput, userAgent?: string, ipAddress?: string) =
     return createAuthResponse(user, userAgent, ipAddress);
   }
 
-  // --- Phone Login ---
+  // --- Phone Login (OTP) ---
   if (phone) {
     const user = await prisma.user.findUnique({ where: { phone } });
     if (!user) throw new ApiError(404, "No account found with this phone number");
@@ -554,18 +509,9 @@ const login = async (data: LoginInput, userAgent?: string, ipAddress?: string) =
     if (user.status === "PENDING") throw new ApiError(403, "Please verify your phone to continue");
 
     const otp = await createOtp({ userId: user.id, identifier: phone, purpose: "PHONE_VERIFICATION" as OtpPurpose });
-
-    console.log(`Your AmbrHomes verification code is: ${otp.plainCode}. Valid for 10 minutes.`)
-
     smsQueue.add("send-phone-otp", { to: phone, message: `Your AmbrHomes verification code is: ${otp.plainCode}. Valid for 10 minutes.` });
 
-    return {
-      message: "OTP sent to your phone",
-      requiresOtp: true,
-      verificationToken: generateAccessToken(user.id),
-      otp: otp.plainCode  // dev only 
-    };
-
+    return otpPendingResponse(user.id, "PHONE_VERIFICATION" as OtpPurpose, "phone", phone, otp.plainCode);
   }
 
   throw new ApiError(400, "Invalid login credentials");
@@ -592,6 +538,7 @@ const publicOtpVerify = async (data: VerifyOtpInput) => {
  * The welcome email is queued, not awaited, so a mail outage cannot fail an
  * OTP verification that already succeeded.
  */
+
 const verifyContactAndActivate = async (
   userId: string,
   verifiedFlag: { emailVerified: true } | { phoneVerified: true }
@@ -640,28 +587,20 @@ const privateOtpVerify = async (userId: string, data: ConfirmOtpInput, userAgent
 
   const result = await verifyOtpHelper({ identifier, code, purpose: purpose as OtpPurpose });
   if (!result.valid) throw new ApiError(400, result.message);
-  if (purpose === "EMAIL_VERIFICATION") {
-    const updatedUser = await verifyContactAndActivate(
-      userId,
-      { emailVerified: true }
-    );
 
-    const response = await createAuthResponse(updatedUser, userAgent, ipAddress);
-    return { message: "Email verified successfully", ...response };
+  if (purpose === "EMAIL_VERIFICATION") {
+    const updatedUser = await verifyContactAndActivate(userId, { emailVerified: true });
+    return createAuthResponse(updatedUser, userAgent, ipAddress);
   }
 
   if (purpose === "PHONE_VERIFICATION") {
-    const updatedUser = await verifyContactAndActivate(
-      userId,
-      { phoneVerified: true }
-    );
-
-    const response = await createAuthResponse(updatedUser, userAgent, ipAddress);
-    return { message: "Phone verified successfully", ...response };
+    const updatedUser = await verifyContactAndActivate(userId, { phoneVerified: true });
+    return createAuthResponse(updatedUser, userAgent, ipAddress);
   }
 
   throw new ApiError(400, "Invalid purpose");
 };
+
 
 const addContact = async (userId: string, data: AddContactInput) => {
   const { email, phone } = data;
@@ -702,6 +641,7 @@ const addContact = async (userId: string, data: AddContactInput) => {
 
   return { message: `OTP sent to your ${email ? "email" : "phone"}` };
 };
+
 
 const refreshAccessToken = async (refreshToken: string) => {
   const isValid = await isRefreshTokenValid(refreshToken);

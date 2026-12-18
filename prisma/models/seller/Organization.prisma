@@ -135,6 +135,11 @@ model Organization {
 
   supportTickets SupportTicket[]
 
+  // Monetization (optional direct links; ownerType+ownerId source of truth)
+  payments                   Payment[]                   @relation("OrganizationPayments")
+  subscriptionPlansSubscribed SubscriptionPlanSubscribed[] @relation("OrganizationSubscriptionPlansSubscribed")
+  addOnsSubscribed           AddOnSubscribed[]           @relation("OrganizationAddOnsSubscribed")
+
   @@index([createdBy])
   @@index([status])
   @@map("organizations")

@@ -1,7 +1,7 @@
 info:
   name: Cancel Invitation
   type: http
-  seq: 13
+  seq: 14
 
 http:
   method: DELETE
@@ -9,7 +9,6 @@ http:
   headers:
     - name: Authorization
       value: Bearer {{accessToken}}
-  auth: none
 
 settings:
   encodeUrl: true

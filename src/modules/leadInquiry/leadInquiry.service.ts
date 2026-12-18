@@ -11,6 +11,10 @@ import {
   pushRecentActivity,
   VISIT_DURATION_MS,
 } from "../../helpers/leadInquiry.helper";
+import {
+  refreshRemindersForLead,
+  removeRemindersForLead,
+} from "../followUp/followUp.reminder";
 import type { Prisma } from "../../generated/prisma/client";
 import {
   LeadOwnerScope,
@@ -707,7 +711,7 @@ const assignLeadInquiry = async (
     }
   }
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     await tx.leadInquiry.update({
       where: { id },
       data: { assignedToMemberId: data.memberId },
@@ -730,6 +734,10 @@ const assignLeadInquiry = async (
 
     return mapLeadInquiry(row);
   });
+
+  await refreshRemindersForLead(id);
+
+  return result;
 };
 
 const reschedule = async (
@@ -847,6 +855,7 @@ const cancelManagedLeadInquiry = async (
 
 const deleteLeadInquiry = async (ctx: SellerContext, id: string) => {
   await findScoped(managedScope(ctx), id);
+  await removeRemindersForLead(id);
   await prisma.leadInquiry.delete({ where: { id } });
 
   return { message: "Lead inquiry deleted" };

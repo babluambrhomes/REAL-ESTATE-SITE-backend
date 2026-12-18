@@ -13,7 +13,7 @@
     "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "tsx scripts/bootstrap.ts",
-    "prisma:verify-permissions": "tsx scripts/verifyPermissions.ts"
+    "prisma:verify-permissions": "tsx src/scripts/verifyPermissions.ts"
   },
   "author": "",
   "license": "ISC",

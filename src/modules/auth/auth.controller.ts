@@ -15,41 +15,37 @@ import {
 import * as authService from "./auth.service";
 import { getAccessCookieOptions, getRefreshCookieOptions } from "../../helpers";
 
+const setAuthCookies = (res: Response, accessToken: string, refreshToken: string) => {
+  res.cookie("accessToken", accessToken, getAccessCookieOptions());
+  res.cookie("refreshToken", refreshToken, getRefreshCookieOptions());
+};
+
 const register = asyncHandler(async (req: AuthRequest, res: Response) => {
   const userAgent = req.headers["user-agent"];
   const ipAddress = req.ip;
+  const result = await authService.register(req.body as RegisterInput, userAgent, ipAddress) as any;
 
-  const result = await authService.register(req.body as RegisterInput, userAgent, ipAddress);
+  if (!result.accessToken) {
+    res.status(200).json(new ApiResponse(200, result, "OTP sent successfully"));
+    return;
+  }
 
-  res.status(201).json(new ApiResponse(201, result));
+  setAuthCookies(res, result.accessToken, result.refreshToken);
+  res.status(201).json(new ApiResponse(201, result, "Registered successfully"));
 });
 
 const login = asyncHandler(async (req: AuthRequest, res: Response) => {
   const userAgent = req.headers["user-agent"];
   const ipAddress = req.ip;
-
-
   const result = await authService.login(req.body as LoginInput, userAgent, ipAddress) as any;
 
-  if (result.requiresOtp) {
-    res.status(200).json(new ApiResponse(200, { verificationToken: result.verificationToken ?? null }, result.message));
+  if (!result.accessToken) {
+    res.status(200).json(new ApiResponse(200, result, "OTP sent successfully"));
     return;
   }
 
-  const { message, requiresOtp, verificationToken, ...authData } = result;
-
-  res.cookie("accessToken", authData.accessToken, getAccessCookieOptions());
-  res.cookie("refreshToken", authData.refreshToken, getRefreshCookieOptions());
-
-  // console.log('authData', authData)
-
-  res.status(200).json(
-    new ApiResponse(
-      200,
-      authData,
-      message ?? "Logged in successfully"
-    )
-  );
+  setAuthCookies(res, result.accessToken, result.refreshToken);
+  res.status(200).json(new ApiResponse(200, result, "Logged in successfully"));
 });
 
 const publicOtpVerify = asyncHandler(async (req: AuthRequest, res: Response) => {
@@ -60,16 +56,15 @@ const publicOtpVerify = asyncHandler(async (req: AuthRequest, res: Response) => 
 const privateOtpVerify = asyncHandler(async (req: AuthRequest, res: Response) => {
   const userAgent = req.headers["user-agent"];
   const ipAddress = req.ip;
+  const result = await authService.privateOtpVerify(
+    req.user!.id,
+    req.body as ConfirmOtpInput,
+    userAgent,
+    ipAddress
+  ) as any;
 
-  const result = await authService.privateOtpVerify(req.user!.id, req.body as ConfirmOtpInput, userAgent, ipAddress) as any;
-  const { message, ...authData } = result;
-
-  if (authData.accessToken && authData.refreshToken) {
-    res.cookie("accessToken", authData.accessToken, getAccessCookieOptions());
-    res.cookie("refreshToken", authData.refreshToken, getRefreshCookieOptions());
-  }
-
-  res.status(200).json(new ApiResponse(200, authData, message));
+  setAuthCookies(res, result.accessToken, result.refreshToken);
+  res.status(200).json(new ApiResponse(200, result, "Verified successfully"));
 });
 
 const refreshToken = asyncHandler(async (req: AuthRequest, res: Response) => {

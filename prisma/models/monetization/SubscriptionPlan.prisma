@@ -1,0 +1,35 @@
+// ============================================================
+// TABLE: SUBSCRIPTION_PLANS
+// ============================================================
+// Plan catalog (admin/platform define karta hai).
+// Har billing cycle ka alag row (code unique) - jaise IND_BASIC_MONTHLY.
+
+model SubscriptionPlan {
+  id String @id @default(uuid()) @db.Uuid
+
+  code         String         @unique @map("code") // e.g. IND_BASIC_MONTHLY
+  name         String         @map("name")
+  description  String?        @map("description") @db.Text
+  target       TargetAudience @map("target") // INDIVIDUAL | ORGANIZATION | ALL
+  billingCycle BillingCycle   @map("billing_cycle") // MONTHLY | YEARLY
+  price        Decimal        @default(0) @map("price") @db.Decimal(12, 2)
+  currency     String         @default("INR") @map("currency")
+
+  // Dynamic limits (admin bina schema change add kar sake)
+  // e.g. {"propertyListings":10,"activeListings":10,"leadsPerProperty":15,"teamMembers":1}
+  limits   Json     @default("{}") @map("limits") @db.JsonB
+  features String[] @default([]) @map("features")
+
+  isActive  Boolean @default(true) @map("is_active")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  subscriptions SubscriptionPlanSubscribed[]
+  payments      Payment[]
+
+  @@index([target, isActive])
+  @@index([billingCycle, isActive])
+  @@map("subscription_plans")
+}

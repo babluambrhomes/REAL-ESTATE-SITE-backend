@@ -32,7 +32,6 @@ model Platform {
   platformHappyCustomers HappyCustomer[]
   platformSupportTickets SupportTicket[]
   platformVideos         Video[]
-  platformFollowUps      FollowUp[]
   platformLeadInquiries  LeadInquiry[]
 
   createdAt DateTime @default(now()) @map("created_at")

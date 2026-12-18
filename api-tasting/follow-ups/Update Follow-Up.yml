@@ -1,0 +1,29 @@
+info:
+  name: Update Follow-Up
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/follow-ups/{{followUpId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: x-organization-id
+      value: "{{organizationId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "followUpTime": "{{followUpTime}}",
+        "reminderTime": "{{reminderTime}}",
+        "message": "Updated callback time"
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

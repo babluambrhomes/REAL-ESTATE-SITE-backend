@@ -23,7 +23,7 @@ const usedByScope: Record<Scope, Set<string>> = {
 
 const problems: string[] = [];
 const sellerKeys = new Set<string>();
-const sourceRoot = path.resolve(__dirname, "..", "src");
+const sourceRoot = path.resolve(__dirname, "..");
 
 const listTsFiles = (dir: string): string[] =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

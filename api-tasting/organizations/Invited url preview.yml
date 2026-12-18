@@ -1,0 +1,24 @@
+info:
+  name: Invited url preview
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{base_url}}api/v1/organizations/invitations/accept"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "token":"743aaff601d5fa3143e904acf4e2ea1b4c0877eedb10bc931f04fb5463e4b4da"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -89,6 +89,11 @@ model User {
 
   otps Otp[]
 
+  // Monetization audit relations
+  subscriptionPlansSubscribedCreated SubscriptionPlanSubscribed[] @relation("SubscriptionPlanSubscribedCreatedBy")
+  addOnsSubscribedCreated            AddOnSubscribed[]           @relation("AddOnSubscribedCreatedBy")
+  paymentsMade                       Payment[]                   @relation("PaymentPayer")
+
   @@index([email])
   @@index([phone])
   @@index([status])

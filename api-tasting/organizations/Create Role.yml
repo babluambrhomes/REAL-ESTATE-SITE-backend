@@ -1,7 +1,7 @@
 info:
   name: Create Role
   type: http
-  seq: 14
+  seq: 15
 
 http:
   method: POST
@@ -23,7 +23,6 @@ http:
           "lead:update"
         ]
       }
-  auth: none
 
 settings:
   encodeUrl: true

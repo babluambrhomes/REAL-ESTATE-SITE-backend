@@ -13,10 +13,9 @@ http:
     type: json
     data: |-
       {
-          "code":  "123456",
-          "purpose":  "EMAIL_VERIFICATION"
+          "code":  "895913",
+          "purpose":  "PHONE_VERIFICATION"
       }
-  auth: none
 
 settings:
   encodeUrl: true

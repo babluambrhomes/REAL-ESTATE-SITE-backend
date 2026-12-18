@@ -215,10 +215,15 @@ model SellerProfile {
   supportTickets SupportTicket[]
 
   // Seller ke blog posts
-  // SellerProfile 1 ←→ Many Blog Posts
+  // SellerProfile 1 �+?�+' Many Blog Posts
   blogPosts BlogPost[]
 
   videoUploads Video[] @relation("SellerVideos")
+
+  // Monetization (optional direct links; ownerType+ownerId source of truth)
+  payments                   Payment[]                   @relation("SellerProfilePayments")
+  subscriptionPlansSubscribed SubscriptionPlanSubscribed[] @relation("SellerProfileSubscriptionPlansSubscribed")
+  addOnsSubscribed           AddOnSubscribed[]           @relation("SellerProfileAddOnsSubscribed")
 
   @@index([organizationId])
   @@index([categoryId])

@@ -1,0 +1,27 @@
+info:
+  name: Complete Follow-Up
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/follow-ups/{{followUpId}}/complete"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: x-organization-id
+      value: "{{organizationId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "outcome": "Call completed"
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

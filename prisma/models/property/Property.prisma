@@ -182,6 +182,9 @@ model Property {
   // Property 1 ←→ Many Ratings
   ratings PropertyRating[]
 
+  // Property par lage add-on/boost purchases (targetEntityId se linked)
+  addOnsSubscribed AddOnSubscribed[] @relation("PropertyAddOnsSubscribed")
+
   // NOTE: "public search" partial index (created_at DESC, sirf PUBLISHED
   // + AVAILABLE/UNDER_OFFER) SCHEMA me nahi hai — Prisma ke partial index
   // `where` me `in` support nahi hai (sirf equality aur `not`).
