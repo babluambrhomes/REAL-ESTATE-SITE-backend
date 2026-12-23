@@ -1,0 +1,15 @@
+info:
+  name: List My Payments
+  type: http
+  seq: 26
+
+http:
+  method: GET
+  url: "{{base_url}}api/v1/monetization/payments/me?page=1&limit=10&status=PENDING"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

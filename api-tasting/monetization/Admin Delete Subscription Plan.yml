@@ -1,0 +1,19 @@
+info:
+  name: Admin Delete Subscription Plan
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: "{{base_url}}api/v1/monetization/plans/{{planId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

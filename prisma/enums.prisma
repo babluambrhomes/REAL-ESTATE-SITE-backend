@@ -164,6 +164,8 @@ enum PropertyType {
   COMMERCIAL_BUILDING
   SHOWROOM
   WAREHOUSE
+
+  OTHER
 }
 
 // Transaction type - Sale ya Rent
@@ -292,6 +294,38 @@ enum LeadSource {
   CALL_NOW // Call now button se lead
   REQUEST_CALL_BACK // "Call me back" request
   CONTACT // Contact page / general contact
+
+  META_ADS
+  GOOGLE_ADS
+  CSV_IMPORT
+  MANUAL
+  OTHER
+}
+
+
+enum IntegrationProvider {
+  GOOGLE_ADS
+  META_ADS
+}
+
+enum IntegrationStatus {
+  ACTIVE
+  DISCONNECTED
+  EXPIRED
+  ERROR
+}
+
+enum AutomationChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum LeadAutomationTrigger {
+  LEAD_CREATED
+  LEAD_STATUS_CHANGED
+  NO_RESPONSE
+  FOLLOW_UP_DUE
+  SITE_VISIT_SCHEDULED
 }
 
 // Lead follow-up ka medium (kaise follow up kiya gaya / karna hai)

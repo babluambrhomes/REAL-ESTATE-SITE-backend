@@ -1,0 +1,31 @@
+info:
+  name: Admin Create Add-On Option
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{base_url}}api/v1/monetization/add-ons/{{addOnId}}/options"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "label": "10 listings",
+        "price": 399,
+        "currency": "INR",
+        "quantity": 10,
+        "isActive": true,
+        "sortOrder": 1,
+        "config": {}
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

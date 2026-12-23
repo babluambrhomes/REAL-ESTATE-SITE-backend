@@ -140,6 +140,9 @@ model Organization {
   subscriptionPlansSubscribed SubscriptionPlanSubscribed[] @relation("OrganizationSubscriptionPlansSubscribed")
   addOnsSubscribed           AddOnSubscribed[]           @relation("OrganizationAddOnsSubscribed")
 
+  leadIntegrations LeadIntegration[] @relation("OrganizationLeadIntegrations")
+  leadAutomations  LeadAutomation[]  @relation("OrganizationLeadAutomations")
+
   @@index([createdBy])
   @@index([status])
   @@map("organizations")

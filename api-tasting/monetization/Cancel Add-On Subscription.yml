@@ -1,0 +1,19 @@
+info:
+  name: Cancel Add-On Subscription
+  type: http
+  seq: 25
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/monetization/add-on-subscriptions/{{addOnSubscriptionId}}/cancel"
+  body:
+    type: json
+    data: |-
+      {}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

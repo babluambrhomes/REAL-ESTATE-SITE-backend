@@ -1,0 +1,34 @@
+
+
+model LeadIntegration {
+  id String @id @default(uuid()) @db.Uuid
+
+  provider IntegrationProvider
+  status   IntegrationStatus @default(ACTIVE)
+
+  sellerId       String?        @map("seller_id") @db.Uuid
+  seller         SellerProfile? @relation("SellerLeadIntegrations", fields: [sellerId], references: [id], onDelete: Cascade)
+
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation("OrganizationLeadIntegrations", fields: [organizationId], references: [id], onDelete: Cascade)
+
+  externalAccountId String? @map("external_account_id")
+  externalPageId    String? @map("external_page_id")
+
+  // Encrypted provider credentials, if required
+  credentials Json? @db.JsonB
+
+  lastLeadAt DateTime? @map("last_lead_at")
+
+  externalLeadDetails ExternalLeadDetail[] @relation("LeadIntegrationExternalDetails")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([sellerId])
+  @@index([organizationId])
+  @@index([provider, externalPageId])
+  @@index([status])
+
+  @@map("lead_integrations")
+}

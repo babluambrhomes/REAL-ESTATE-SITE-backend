@@ -1,0 +1,29 @@
+
+
+model LeadAutomation {
+  id String @id @default(uuid()) @db.Uuid
+
+  sellerId       String?        @map("seller_id") @db.Uuid
+  seller         SellerProfile? @relation("SellerLeadAutomations", fields: [sellerId], references: [id], onDelete: Cascade)
+
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation("OrganizationLeadAutomations", fields: [organizationId], references: [id], onDelete: Cascade)
+
+  name      String
+  trigger   LeadAutomationTrigger
+  channel   AutomationChannel
+  templateId String? @map("template_id")
+
+  delayMinutes Int     @default(0) @map("delay_minutes")
+  isActive     Boolean @default(true) @map("is_active")
+
+  config Json? @default("{}") @map("config") @db.JsonB
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([sellerId, isActive])
+  @@index([organizationId, isActive])
+  @@index([trigger, isActive])
+  @@map("lead_automations")
+}

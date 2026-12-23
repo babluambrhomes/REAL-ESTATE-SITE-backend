@@ -1,0 +1,27 @@
+info:
+  name: Admin Update Add-On Option
+  type: http
+  seq: 16
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/monetization/add-ons/{{addOnId}}/options/{{addOnOptionId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "label": "10 listings updated",
+        "price": 449,
+        "isActive": true
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

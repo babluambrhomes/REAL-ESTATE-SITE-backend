@@ -1,0 +1,27 @@
+info:
+  name: Admin Update Add-On
+  type: http
+  seq: 13
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/monetization/add-ons/{{addOnId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Extra Property Listings Demo Updated",
+        "description": "Updated demo quota add-on",
+        "isActive": true
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

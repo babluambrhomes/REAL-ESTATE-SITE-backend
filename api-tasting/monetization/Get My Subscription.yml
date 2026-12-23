@@ -1,0 +1,15 @@
+info:
+  name: Get My Subscription
+  type: http
+  seq: 19
+
+http:
+  method: GET
+  url: "{{base_url}}api/v1/monetization/subscriptions/me/{{subscriptionId}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

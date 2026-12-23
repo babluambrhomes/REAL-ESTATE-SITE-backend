@@ -12,7 +12,8 @@
     "prisma:studio": "prisma studio",
     "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:seed": "tsx scripts/bootstrap.ts",
+    "prisma:seed": "tsx src/scripts/bootstrap.ts",
+    "seed:monetization": "tsx src/scripts/seed-monetization.ts",
     "prisma:verify-permissions": "tsx src/scripts/verifyPermissions.ts"
   },
   "author": "",

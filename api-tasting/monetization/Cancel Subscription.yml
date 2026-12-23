@@ -1,0 +1,21 @@
+info:
+  name: Cancel Subscription
+  type: http
+  seq: 21
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/monetization/subscriptions/{{subscriptionId}}/cancel"
+  body:
+    type: json
+    data: |-
+      {
+        "cancelAtPeriodEnd": true
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

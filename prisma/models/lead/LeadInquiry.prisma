@@ -17,18 +17,20 @@
 //   Sab me               → create pe login mandatory (userId set), name + phone required
 //
 // Status bhi type pe depend karta hai:
-//   GENERAL / ORGANIZATION_INQUIRY → NEW, CONTACTED, SITE_VISIT, NEGOTIATION, WON, LOST
-//   SITE_VISIT                     → NEW, CONFIRMED, RESCHEDULED, COMPLETED, CANCELLED, NO_SHOW
+//   GENERAL / ORGANIZATION_INQUIRY �+' NEW, CONTACTED, SITE_VISIT, NEGOTIATION, WON, LOST
+//   SITE_VISIT                     �+' NEW, CONFIRMED, RESCHEDULED, COMPLETED, CANCELLED, NO_SHOW
 //
 // Contact snapshot (name/email/phone) isliye copy hota hai ki user/seller/org
 // delete hone par bhi lead kaise bhi na khoye (FKs onDelete: SetNull).
+// External/import leads (META_ADS/GOOGLE_ADS/CSV_IMPORT/MANUAL/OTHER): userId null ho sakta hai,
+// contact snapshot required. Details `externalLeadDetails` (1-1) me.
 //
 // Relations:
-//   LeadInquiry Many ←→ 1 User (buyer)
-//   LeadInquiry Many ←→ 1 SellerProfile (optional attribution)
-//   LeadInquiry Many ←→ 1 Organization (optional attribution)
-//   LeadInquiry Many ←→ 1 Property (optional)
-//   LeadInquiry Many ←→ 1 Member (assignee, optional)
+//   LeadInquiry Many �+?�+' 1 User (buyer)
+//   LeadInquiry Many �+?�+' 1 SellerProfile (optional attribution)
+//   LeadInquiry Many �+?�+' 1 Organization (optional attribution)
+//   LeadInquiry Many �+?�+' 1 Property (optional)
+//   LeadInquiry Many �+?�+' 1 Member (assignee, optional)
 // ============================================================
 
 model LeadInquiry {
@@ -65,6 +67,9 @@ model LeadInquiry {
   // Lead kis property se aayi (optional)
   propertyId String?   @map("property_id") @db.Uuid
   property   Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  externalLeadDetailsId String?             @unique @map("external_lead_details_id") @db.Uuid
+  externalLeadDetails   ExternalLeadDetail? @relation("LeadInquiryExternalLeadDetails", fields: [externalLeadDetailsId], references: [id], onDelete: SetNull)
 
   // --- Manual Assignment (optional) ---
   // ORG sellers me lead org ke shared pool me aati hai, phir kisi member
@@ -128,7 +133,7 @@ model LeadInquiry {
   // Buyer's own leads (dashboard)
   @@index([userId, createdAt])
   @@index([propertyId])
-  // "my leads" — assigned member ke hisaab se filter
+  // "my leads" ���?" assigned member ke hisaab se filter
   @@index([assignedToMemberId, status])
   @@index([source])
   // Upcoming site visits

@@ -41,6 +41,8 @@ import {
   UpdateVariantInput,
   ListQueryInput,
 } from "./property.validation";
+import { assertCanCreateProperty } from "../monetization/entitlement.service";
+import type { OwnerContext } from "../monetization/monetization.helper";
 
 const generatePropertyCode = (): string => `PROP-${generateTimestampSuffix()}`;
 
@@ -153,11 +155,17 @@ const processPropertyImages = async (files: Express.Multer.File[]) => {
   return urls;
 };
 
+const ownerFromSellerContext = (ctx: SellerContext): OwnerContext =>
+  ctx.organizationId
+    ? { kind: "ORGANIZATION", sellerProfileId: null, organizationId: ctx.organizationId }
+    : { kind: "INDIVIDUAL", sellerProfileId: ctx.sellerId, organizationId: null };
+
 const createProperty = async (ctx: SellerContext, data: CreatePropertyInput) => {
   // `organizationId` in the body only SELECTS the acting context; the
   // value actually stored always comes from the resolved context, so a
   // caller cannot attribute a listing to a company they do not belong to.
   assertRequestedOrgMatchesContext(ctx, data.organizationId);
+  await assertCanCreateProperty(ownerFromSellerContext(ctx));
 
   const { variants, organizationId: _requestedOrg, ...propertyData } = data;
 

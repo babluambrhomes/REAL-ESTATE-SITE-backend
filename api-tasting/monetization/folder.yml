@@ -1,0 +1,7 @@
+info:
+  name: monetization
+  type: folder
+  seq: 24
+
+request:
+  auth: inherit

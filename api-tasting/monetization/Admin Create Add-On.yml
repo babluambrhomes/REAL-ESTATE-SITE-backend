@@ -1,0 +1,33 @@
+info:
+  name: Admin Create Add-On
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{base_url}}api/v1/monetization/add-ons"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "code": "EXTRA_PROPERTY_DEMO",
+        "name": "Extra Property Listings Demo",
+        "description": "Demo quota add-on",
+        "category": "LISTING",
+        "applicableTo": "ALL",
+        "billingCycle": "ONE_TIME",
+        "config": {},
+        "isActive": true,
+        "sortOrder": 1
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

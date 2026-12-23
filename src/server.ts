@@ -39,8 +39,10 @@ import uploadRouter from "./modules/upload/upload.route";
 import videoRouter from "./modules/video/video.route";
 import supportRouter from "./modules/support/support.route";
 import supportPlatformRouter from "./modules/support/support.platform.route";
+import monetizationRouter from "./modules/monetization/monetization.route";
 import "./workers/email.worker";
 import "./workers/followUpReminder.worker";
+import "./workers/monetizationExpiry.worker";
 import handleWebhookRouter from "./modules/webhook/webhook.route";
 
 
@@ -107,6 +109,7 @@ app.use("/api/v1/blog-posts", blogPostPublicRouter);
 app.use("/api/v1/search", searchRouter);
 app.use("/api/v1/uploads", uploadRouter);
 app.use("/api/v1/videos", videoRouter);
+app.use("/api/v1/monetization", monetizationRouter);
 
 app.get("/health", (req, res) => {
   res.json({ message: "Real Estate API is running fine" });

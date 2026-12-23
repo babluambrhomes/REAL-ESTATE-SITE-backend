@@ -1,0 +1,19 @@
+info:
+  name: Admin List Add-Ons
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{base_url}}api/v1/monetization/add-ons/admin/all?page=1&limit=10"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

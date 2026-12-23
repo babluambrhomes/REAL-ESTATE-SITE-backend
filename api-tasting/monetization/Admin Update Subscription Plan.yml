@@ -1,0 +1,34 @@
+info:
+  name: Admin Update Subscription Plan
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/monetization/plans/{{planId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminAccessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Demo Monthly Updated",
+        "price": 599,
+        "limits": {
+          "propertyListings": 12,
+          "activeListings": 12,
+          "leadsPerProperty": 20,
+          "teamMembers": 1
+        },
+        "features": ["dedicated_support", "virtual_tour"],
+        "isActive": true
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

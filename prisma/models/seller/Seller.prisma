@@ -225,6 +225,9 @@ model SellerProfile {
   subscriptionPlansSubscribed SubscriptionPlanSubscribed[] @relation("SellerProfileSubscriptionPlansSubscribed")
   addOnsSubscribed           AddOnSubscribed[]           @relation("SellerProfileAddOnsSubscribed")
 
+  leadIntegrations LeadIntegration[] @relation("SellerLeadIntegrations")
+  leadAutomations  LeadAutomation[]  @relation("SellerLeadAutomations")
+
   @@index([organizationId])
   @@index([categoryId])
   @@index([verificationStatus])

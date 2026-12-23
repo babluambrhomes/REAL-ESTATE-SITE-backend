@@ -1,0 +1,16 @@
+info:
+  name: List Public Add-Ons
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{base_url}}api/v1/monetization/add-ons?page=1&limit=10&category=LISTING"
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,23 @@
+info:
+  name: Create Subscription Payment Order
+  type: http
+  seq: 27
+
+http:
+  method: POST
+  url: "{{base_url}}api/v1/monetization/payments/order"
+  body:
+    type: json
+    data: |-
+      {
+        "purpose": "SUBSCRIPTION",
+        "planId": "{{planId}}",
+        "idempotencyKey": "{{idempotencyKey}}"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

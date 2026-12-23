@@ -1,0 +1,34 @@
+model ExternalLeadDetail {
+  id String @id @default(uuid()) @db.Uuid
+
+  leadIntegrationId String?          @map("lead_integration_id") @db.Uuid
+  leadIntegration   LeadIntegration? @relation("LeadIntegrationExternalDetails", fields: [leadIntegrationId], references: [id], onDelete: SetNull)
+
+  provider      LeadSource? @map("provider")
+  externalLeadId String?    @map("external_lead_id")
+  campaignId    String?    @map("campaign_id")
+  campaignName  String?    @map("campaign_name")
+  adId          String?    @map("ad_id")
+  adName        String?    @map("ad_name")
+  formId        String?    @map("form_id")
+  formName      String?    @map("form_name")
+  importBatchId String?    @map("import_batch_id") // CSV/manual batch/sheet ref
+  fileName      String?    @map("file_name")
+  rowNumber     Int?       @map("row_number")
+  importedAt    DateTime?  @map("imported_at")
+  rawPayload    Json?      @default("{}") @map("raw_payload") @db.JsonB
+
+  importedByUserId String? @map("imported_by_user_id") @db.Uuid
+  importedByUser   User?   @relation("ExternalLeadImportedBy", fields: [importedByUserId], references: [id], onDelete: SetNull)
+
+  leadInquiry LeadInquiry? @relation("LeadInquiryExternalLeadDetails")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([leadIntegrationId])
+  @@index([provider, externalLeadId])
+  @@index([importBatchId])
+  @@index([importedByUserId])
+  @@map("external_lead_details")
+}

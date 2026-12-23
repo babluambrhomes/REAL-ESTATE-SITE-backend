@@ -78,6 +78,8 @@ model User {
   happyCustomers HappyCustomer[]
 
   supportTicketsRequested SupportTicket[] @relation("SupportTicketRequester")
+
+  importedExternalLeadDetails ExternalLeadDetail[] @relation("ExternalLeadImportedBy")
   supportTicketsAssigned  SupportTicket[] @relation("SupportTicketAssignee")
 
   memberships         Member[]

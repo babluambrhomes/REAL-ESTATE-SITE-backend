@@ -1,0 +1,21 @@
+info:
+  name: Subscribe Add-On
+  type: http
+  seq: 24
+
+http:
+  method: POST
+  url: "{{base_url}}api/v1/monetization/add-on-subscriptions"
+  body:
+    type: json
+    data: |-
+      {
+        "addOnOptionId": "{{addOnOptionId}}"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,23 @@
+info:
+  name: Confirm Manual Payment
+  type: http
+  seq: 28
+
+http:
+  method: POST
+  url: "{{base_url}}api/v1/monetization/payments/confirm"
+  body:
+    type: json
+    data: |-
+      {
+        "paymentId": "{{paymentId}}",
+        "success": true,
+        "providerPaymentId": "manual_demo_payment_001"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
