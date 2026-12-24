@@ -10,11 +10,8 @@ model Video {
   organizationId String?       @map("organization_id") @db.Uuid
   organization   Organization? @relation("OrganizationVideos", fields: [organizationId], references: [id], onDelete: SetNull)
 
-  propertyId String?   @map("property_id") @db.Uuid
-  property   Property? @relation("PropertyVideos", fields: [propertyId], references: [id], onDelete: SetNull)
-
-  variantId String?          @map("variant_id") @db.Uuid
-  variant   PropertyVariant? @relation("VariantVideos", fields: [variantId], references: [id], onDelete: Cascade)
+  listingId String?  @map("listing_id") @db.Uuid
+  listing   Listing? @relation("ListingVideos", fields: [listingId], references: [id], onDelete: SetNull)
 
   platformId String?   @map("platform_id") @db.Uuid
   platform   Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
@@ -43,8 +40,7 @@ model Video {
   @@index([userId, createdAt])
   @@index([sellerId])
   @@index([organizationId])
-  @@index([propertyId])
-  @@index([variantId])
+  @@index([listingId])
   @@index([status])
   @@index([entityType])
   @@map("videos")

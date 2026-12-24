@@ -4,45 +4,45 @@
 // User/Org ne jo add-on option khareeda hai (Quota ya Boost).
 
 model AddOnSubscribed {
-    id String @id @default(uuid()) @db.Uuid
+  id String @id @default(uuid()) @db.Uuid
 
-    // Owner (exactly one)
-    sellerProfileId String?        @map("seller_profile_id") @db.Uuid
-    sellerProfile   SellerProfile? @relation("SellerProfileAddOnsSubscribed", fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  // Owner (exactly one)
+  sellerProfileId String?        @map("seller_profile_id") @db.Uuid
+  sellerProfile   SellerProfile? @relation("SellerProfileAddOnsSubscribed", fields: [sellerProfileId], references: [id], onDelete: Cascade)
 
-    organizationId String?       @map("organization_id") @db.Uuid
-    organization   Organization? @relation("OrganizationAddOnsSubscribed", fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation("OrganizationAddOnsSubscribed", fields: [organizationId], references: [id], onDelete: Cascade)
 
-    addOnOptionId String      @map("add_on_option_id") @db.Uuid
-    addOnOption   AddOnOption @relation(fields: [addOnOptionId], references: [id], onDelete: Restrict)
+  addOnOptionId String      @map("add_on_option_id") @db.Uuid
+  addOnOption   AddOnOption @relation(fields: [addOnOptionId], references: [id], onDelete: Restrict)
 
-    // Agar boost kisi specific property par laga hai toh propertyId yaha aayegi
-    targetEntityId String?   @map("target_entity_id") @db.Uuid // e.g. Property.id
-    targetProperty Property? @relation("PropertyAddOnsSubscribed", fields: [targetEntityId], references: [id], onDelete: SetNull)
+  // Agar boost kisi specific listing par laga hai toh listingId yaha aayegi
+  targetEntityId String?  @map("target_entity_id") @db.Uuid // e.g. Listing.id
+  targetListing  Listing? @relation("ListingAddOnsSubscribed", fields: [targetEntityId], references: [id], onDelete: SetNull)
 
-    // Quota Add-ons ke liye (e.g. 10 khareedi, 4 bachi)
-    totalQuantity     Int? @map("total_quantity")
-    remainingQuantity Int? @map("remaining_quantity")
+  // Quota Add-ons ke liye (e.g. 10 khareedi, 4 bachi)
+  totalQuantity     Int? @map("total_quantity")
+  remainingQuantity Int? @map("remaining_quantity")
 
-    // Boost Add-ons ke liye (Validity Start & End)
-    startDate DateTime  @default(now()) @map("start_date")
-    endDate   DateTime? @map("end_date")
+  // Boost Add-ons ke liye (Validity Start & End)
+  startDate DateTime  @default(now()) @map("start_date")
+  endDate   DateTime? @map("end_date")
 
-    status AddOnSubscribedStatus @default(ACTIVE) @map("status") // ACTIVE | EXPIRED | CONSUMED
+  status AddOnSubscribedStatus @default(ACTIVE) @map("status") // ACTIVE | EXPIRED | CONSUMED
 
-    // Kisne purchase kiya (audit)
-    createdByUserId String? @map("created_by_user_id") @db.Uuid
-    createdByUser   User?   @relation("AddOnSubscribedCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  // Kisne purchase kiya (audit)
+  createdByUserId String? @map("created_by_user_id") @db.Uuid
+  createdByUser   User?   @relation("AddOnSubscribedCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
 
-    payments Payment[]
+  payments Payment[]
 
-    createdAt DateTime @default(now()) @map("created_at")
-    updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
-    @@index([sellerProfileId, status])
-    @@index([organizationId, status])
-    @@index([targetEntityId, status])
-    @@index([endDate, status])
-    @@index([createdByUserId])
-    @@map("add_on_subscribed")
+  @@index([sellerProfileId, status])
+  @@index([organizationId, status])
+  @@index([targetEntityId, status])
+  @@index([endDate, status])
+  @@index([createdByUserId])
+  @@map("add_on_subscribed")
 }

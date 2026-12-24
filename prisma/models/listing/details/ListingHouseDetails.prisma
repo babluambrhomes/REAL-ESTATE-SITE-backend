@@ -1,0 +1,59 @@
+// ============================================================
+// TABLE: LISTING HOUSE DETAILS
+// ============================================================
+// House-specific physical information for one ListingConfiguration.
+// Configuration identity lives on ListingConfiguration; pricing lives on
+// SaleTransactionDetails / RentTransactionDetails / LeaseTransactionDetails.
+//
+// Relations:
+//   ListingHouseDetails 1 → 0..1 ListingConfiguration ("ConfigurationHouseDetails")
+// ============================================================
+
+model ListingHouseDetails {
+  id              String               @id @default(uuid()) @db.Uuid
+  configurationId String               @unique @map("configuration_id") @db.Uuid
+  configuration   ListingConfiguration @relation("ConfigurationHouseDetails", fields: [configurationId], references: [id], onDelete: Cascade)
+  listingId       String               @map("listing_id") @db.Uuid
+  listing         Listing              @relation("ListingHouseDetails", fields: [listingId], references: [id], onDelete: Cascade)
+
+  totalArea     Decimal? @map("total_area") @db.Decimal(12, 2)
+  totalAreaUnit String?  @map("total_area_unit")
+
+  availabilityStatus ConstructionStatus? @map("construction_status")
+  possessionDate     DateTime?           @map("possession_date") @db.Date
+  inventoryCount     Int                 @default(0) @map("inventory_count")
+
+  images     Json? @default("[]") @db.JsonB
+  floorPlans Json? @default("[]") @map("floor_plans") @db.JsonB
+  tour360    Json? @default("[]") @map("tour_360") @db.JsonB
+
+  bedrooms  Int?
+  bathrooms Int?
+  balconies Int?
+
+  carpetArea     Decimal? @map("carpet_area") @db.Decimal(12, 2)
+  carpetAreaUnit String?  @map("carpet_area_unit")
+
+  superBuiltUpArea     Decimal? @map("super_built_up_area") @db.Decimal(12, 2)
+  superBuiltUpAreaUnit String?  @map("super_built_up_area_unit")
+
+  floorNumber Int? @map("floor_number")
+  totalFloors Int? @map("total_floors")
+
+  furnishingStatus FurnishingStatus? @map("furnishing_status")
+  furnishingItems  Json?             @default("[]") @map("furnishing_items") @db.JsonB
+
+  houseStructure   String?      @map("house_structure")
+  hasTerrace       Boolean?     @map("has_terrace")
+  hasGarden        Boolean?     @map("has_garden")
+  constructionYear Int?         @map("construction_year")
+  parkingType      ParkingType? @map("parking_type")
+  parkingCount     Int?         @map("parking_count")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([bedrooms])
+  @@index([listingId])
+  @@map("listing_house_details")
+}

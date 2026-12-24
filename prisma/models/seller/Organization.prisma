@@ -119,9 +119,9 @@ model Organization {
   // (ORGANIZATION seller ke saare company docs yahan centralized honge)
   verificationDocuments SellerVerificationDocument[]
 
-  // Is organization ki properties
+  // Is organization ki listings
   // Organization 1 ←→ Many Properties
-  properties Property[]
+  listings Listing[]
 
   // Organization ke blog posts
   // Organization 1 ←→ Many Blog Posts
@@ -136,9 +136,9 @@ model Organization {
   supportTickets SupportTicket[]
 
   // Monetization (optional direct links; ownerType+ownerId source of truth)
-  payments                   Payment[]                   @relation("OrganizationPayments")
+  payments                    Payment[]                    @relation("OrganizationPayments")
   subscriptionPlansSubscribed SubscriptionPlanSubscribed[] @relation("OrganizationSubscriptionPlansSubscribed")
-  addOnsSubscribed           AddOnSubscribed[]           @relation("OrganizationAddOnsSubscribed")
+  addOnsSubscribed            AddOnSubscribed[]            @relation("OrganizationAddOnsSubscribed")
 
   leadIntegrations LeadIntegration[] @relation("OrganizationLeadIntegrations")
   leadAutomations  LeadAutomation[]  @relation("OrganizationLeadAutomations")

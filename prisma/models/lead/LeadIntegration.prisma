@@ -1,13 +1,11 @@
-
-
 model LeadIntegration {
   id String @id @default(uuid()) @db.Uuid
 
   provider IntegrationProvider
-  status   IntegrationStatus @default(ACTIVE)
+  status   IntegrationStatus   @default(ACTIVE)
 
-  sellerId       String?        @map("seller_id") @db.Uuid
-  seller         SellerProfile? @relation("SellerLeadIntegrations", fields: [sellerId], references: [id], onDelete: Cascade)
+  sellerId String?        @map("seller_id") @db.Uuid
+  seller   SellerProfile? @relation("SellerLeadIntegrations", fields: [sellerId], references: [id], onDelete: Cascade)
 
   organizationId String?       @map("organization_id") @db.Uuid
   organization   Organization? @relation("OrganizationLeadIntegrations", fields: [organizationId], references: [id], onDelete: Cascade)
@@ -29,6 +27,5 @@ model LeadIntegration {
   @@index([organizationId])
   @@index([provider, externalPageId])
   @@index([status])
-
   @@map("lead_integrations")
 }

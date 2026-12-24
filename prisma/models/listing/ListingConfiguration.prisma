@@ -1,0 +1,47 @@
+// ============================================================
+// TABLE: LISTING CONFIGURATIONS
+// ============================================================
+// Har row ek physical configuration/unit ki identity aur management rakhta hai.
+// Type-specific physical specs, media aur availability 8 detail tables me
+// aur SALE/RENT/LEASE pricing 3 transaction tables me rehti hai.
+//
+// Relations:
+//   ListingConfiguration Many → 1 Listing ("ListingConfigurations")
+//   ListingConfiguration 1 → 0..1 Listing<Type>Details
+//   ListingConfiguration 1 → 0..1 SaleTransactionDetails / RentTransactionDetails / LeaseTransactionDetails
+// ============================================================
+
+model ListingConfiguration {
+  id        String  @id @default(uuid()) @db.Uuid
+  listingId String  @map("listing_id") @db.Uuid
+  listing   Listing @relation("ListingConfigurations", fields: [listingId], references: [id], onDelete: Cascade)
+
+  variantName String @map("variant_name")
+  variantCode String @unique @map("variant_code")
+
+  detailsType      ListingType?      @map("details_type")
+  transactionTypes TransactionType[] @default([]) @map("transaction_types")
+
+  displayOrder Int @default(0) @map("display_order")
+
+  villaDetails      ListingVillaDetails?      @relation("ConfigurationVillaDetails")
+  houseDetails      ListingHouseDetails?      @relation("ConfigurationHouseDetails")
+  flatDetails       ListingFlatDetails?       @relation("ConfigurationFlatDetails")
+  apartmentDetails  ListingApartmentDetails?  @relation("ConfigurationApartmentDetails")
+  pgDetails         ListingPGDetails?         @relation("ConfigurationPGDetails")
+  coLivingDetails   ListingCoLivingDetails?   @relation("ConfigurationCoLivingDetails")
+  plotDetails       ListingPlotDetails?       @relation("ConfigurationPlotDetails")
+  commercialDetails ListingCommercialDetails? @relation("ConfigurationCommercialDetails")
+
+  saleDetails  SaleTransactionDetails?  @relation("ConfigurationSaleDetails")
+  rentDetails  RentTransactionDetails?  @relation("ConfigurationRentDetails")
+  leaseDetails LeaseTransactionDetails? @relation("ConfigurationLeaseDetails")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([listingId, variantName])
+  @@index([listingId])
+  @@index([detailsType])
+  @@map("listing_configurations")
+}

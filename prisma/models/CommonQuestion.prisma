@@ -2,7 +2,7 @@
 // TABLE: COMMON QUESTIONS (Sawaal-Jawaab Hub)
 // ============================================================
 // Ek hi table me do tarah ke sawal-jawaab — `type` discriminator se alag:
-//   BUYER_SELLER    → Buyer seller se poochta hai (property/seller page se).
+//   BUYER_SELLER    → Buyer seller se poochta hai (listing/seller page se).
 //                     Ye buyer ka "lead" bhi hota hai.
 //   SELLER_PLATFORM → Seller platform se pooch/sawaal karta hai.
 //
@@ -11,9 +11,9 @@
 //
 // Type-specific rules APP LAYER pe enforce hote hain (DB CHECK nahi):
 //   BUYER_SELLER    → userId required, sellerId required, platformId null,
-//                     propertyId optional, assignedToMemberId optional
+//                     listingId optional, assignedToMemberId optional
 //   SELLER_PLATFORM → sellerId required (asker), platformId required,
-//                     userId null, propertyId/assignedToMemberId null
+//                     userId null, listingId/assignedToMemberId null
 //
 // - question + answer: asker ka sawal aur responder ka jawab
 // - answer sirf usi asker ko dikhta hai (dashboard me) —
@@ -25,7 +25,7 @@
 //   CommonQuestion Many ←→ 0..1 SellerProfile (INDIVIDUAL + ORGANIZATION profile)
 //   CommonQuestion Many ←→ 0..1 Organization (org attribution)
 //   CommonQuestion Many ←→ 0..1 Platform (SELLER_PLATFORM only)
-//   CommonQuestion Many ←→ 0..1 Property (BUYER_SELLER only)
+//   CommonQuestion Many ←→ 0..1 Listing (BUYER_SELLER only)
 //   CommonQuestion Many ←→ 0..1 Member (assignee, BUYER_SELLER only)
 //   CommonQuestion Many ←→ 0..1 User (answerer)
 // ============================================================
@@ -63,11 +63,11 @@ model CommonQuestion {
   platformId String?   @map("platform_id") @db.Uuid
   platform   Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
 
-  // --- Property Link (optional) ---
-  // Property page se poocha tab set hota hai; seller profile
+  // --- Listing Link (optional) ---
+  // Listing page se poocha tab set hota hai; seller profile
   // se poocha tab null rahega. Sirf BUYER_SELLER me.
-  propertyId String?   @map("property_id") @db.Uuid
-  property   Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  listingId String?  @map("listing_id") @db.Uuid
+  listing   Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
 
   // --- Manual Assignment (optional) ---
   // ORG seller: sawal org ke shared inbox me aata hai, phir kisi
@@ -103,8 +103,8 @@ model CommonQuestion {
   @@index([organizationId, status, createdAt])
   // Platform inbox (seller → platform sawaal)
   @@index([platformId, status, createdAt])
-  // Property-wise filtering
-  @@index([propertyId])
+  // Listing-wise filtering
+  @@index([listingId])
   // "my questions" — assigned member ke hisaab se filter
   @@index([assignedToMemberId, status])
   @@map("common_questions")

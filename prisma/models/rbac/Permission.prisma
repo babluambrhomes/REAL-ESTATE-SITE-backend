@@ -10,8 +10,8 @@
 //   PLATFORM scope → Platform level ki permissions
 //
 // Example:
-//   { scope: ORGANIZATION, resource: "property", action: "create",
-//     display_name: "Property Create Kare" }
+//   { scope: ORGANIZATION, resource: "listing", action: "create",
+//     display_name: "Listing Create Kare" }
 //
 // Relations:
 //   Permission 1 ←→ Many RolePermissions
@@ -26,15 +26,15 @@ model Permission {
   scope PermissionScope
 
   // --- Permission Definition ---
-  // resource = "kis cheez pe" (property, member, listing, etc.)
+  // resource = "kis cheez pe" (listing, member, listing, etc.)
   // action = "kya kar sakta hai" (create, read, update, delete, etc.)
-  resource String // "property", "member", "listing", "report", "billing"
+  resource String // "listing", "member", "organization", "report", "billing"
   action   String // "create", "read", "update", "delete", "manage", "invite"
 
   // --- Display Info ---
   // UI me dikhane ke liye readable name aur description
-  displayName String  @map("display_name") // "Property Create Kare"
-  description String? // "User can create new property listings"
+  displayName String  @map("display_name") // "Listing Create Kare"
+  description String? // "User can create new listings"
 
   // --- Timestamps ---
   createdAt DateTime @default(now()) @map("created_at")

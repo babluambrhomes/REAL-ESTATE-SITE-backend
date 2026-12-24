@@ -1,0 +1,46 @@
+// ============================================================
+// TABLE: LISTING CO-LIVING DETAILS
+// ============================================================
+// Co-living-specific physical information for one ListingConfiguration.
+// Configuration identity lives on ListingConfiguration; pricing lives on
+// SaleTransactionDetails / RentTransactionDetails / LeaseTransactionDetails.
+//
+// Relations:
+//   ListingCoLivingDetails 1 → 0..1 ListingConfiguration ("ConfigurationCoLivingDetails")
+// ============================================================
+
+model ListingCoLivingDetails {
+  id              String               @id @default(uuid()) @db.Uuid
+  configurationId String               @unique @map("configuration_id") @db.Uuid
+  configuration   ListingConfiguration @relation("ConfigurationCoLivingDetails", fields: [configurationId], references: [id], onDelete: Cascade)
+  listingId       String               @map("listing_id") @db.Uuid
+  listing         Listing              @relation("ListingCoLivingDetails", fields: [listingId], references: [id], onDelete: Cascade)
+
+  inventoryCount Int @default(0) @map("inventory_count")
+
+  images     Json? @default("[]") @db.JsonB
+  floorPlans Json? @default("[]") @map("floor_plans") @db.JsonB
+  tour360    Json? @default("[]") @map("tour_360") @db.JsonB
+
+  bedrooms    Int?
+  bathrooms   Int?
+  floorNumber Int? @map("floor_number")
+
+  furnishingStatus FurnishingStatus? @map("furnishing_status")
+  furnishingItems  Json?             @default("[]") @map("furnishing_items") @db.JsonB
+
+  communityRules       String?  @map("community_rules") @db.Text
+  housekeepingIncluded Boolean? @map("housekeeping_included")
+  foodIncluded         Boolean? @map("food_included")
+  mealsIncluded        String?  @map("meals_included")
+  minimumStayMonths    Int?     @map("minimum_stay_months")
+  occupancyType        String?  @map("occupancy_type")
+  attachedBathroom     Boolean? @map("attached_bathroom")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([bedrooms])
+  @@index([listingId])
+  @@map("listing_coliving_details")
+}

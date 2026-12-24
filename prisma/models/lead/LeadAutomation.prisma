@@ -1,18 +1,16 @@
-
-
 model LeadAutomation {
   id String @id @default(uuid()) @db.Uuid
 
-  sellerId       String?        @map("seller_id") @db.Uuid
-  seller         SellerProfile? @relation("SellerLeadAutomations", fields: [sellerId], references: [id], onDelete: Cascade)
+  sellerId String?        @map("seller_id") @db.Uuid
+  seller   SellerProfile? @relation("SellerLeadAutomations", fields: [sellerId], references: [id], onDelete: Cascade)
 
   organizationId String?       @map("organization_id") @db.Uuid
   organization   Organization? @relation("OrganizationLeadAutomations", fields: [organizationId], references: [id], onDelete: Cascade)
 
-  name      String
-  trigger   LeadAutomationTrigger
-  channel   AutomationChannel
-  templateId String? @map("template_id")
+  name       String
+  trigger    LeadAutomationTrigger
+  channel    AutomationChannel
+  templateId String?               @map("template_id")
 
   delayMinutes Int     @default(0) @map("delay_minutes")
   isActive     Boolean @default(true) @map("is_active")

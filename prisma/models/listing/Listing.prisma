@@ -1,25 +1,24 @@
 // ============================================================
-// TABLE: PROPERTIES
+// TABLE: LISTINGS
 // ============================================================
-// Real estate property listing ka main table.
-// Listing banane wala user ya organization member property list karta hai,
+// Real estate listing ka main table.
+// Listing banane wala user ya organization member listing banata hai,
 // buyer search/detail dekh sakta hai.
 //
 // Ownership: `sellerId` REMOVED. Ab:
-//   Property Many ←→ 1 User         (userId = creator, optional on delete)
-//   Property Many ←→ 1 Organization (organizationId, optional)
-//   Property Many ←→ 1 User         (verifiedBy, optional)
+//   Listing Many ←→ 1 User         (userId = creator, optional on delete)
+//   Listing Many ←→ 1 Organization (organizationId, optional)
+//   Listing Many ←→ 1 User         (verifiedBy, optional)
 //
 // Lifecycle: `isActive`/`isVerified`/`deletedAt` REMOVED.
-//   visibility  → listingStatus      (DRAFT/PUBLISHED/PAUSED/EXPIRED/REJECTED/DELETED)
-//   verification→ verificationStatus (PENDING/IN_REVIEW/VERIFIED/REJECTED)
-//   business    → propertyStatus     (AVAILABLE/SOLD/RENTED/WITHDRAWN)
+//   status       → listingStatus       (DRAFT/PUBLISHED/UNDER_OFFER/PAUSED/EXPIRED/REJECTED/DELETED)
+//   verification → verificationStatus  (PENDING/VERIFIED/REJECTED)
 // ============================================================
 
-model Property {
+model Listing {
   id String @id @default(uuid()) @db.Uuid
 
-  propertyCode String @unique @map("property_code")
+  listingCode String @unique @map("listing_code")
 
   // --- Ownership: userId + organizationId ---
   // NOTE: pehle ek mandatory `sellerId` (SellerProfile FK) tha.
@@ -35,18 +34,18 @@ model Property {
   // "Sohan" (user) aur "Sohan Company" (org) mix nahi hote —
   // organizationId hi wo discriminator hai.
   //
-  // onDelete: Restrict — a user who has created properties cannot be hard
+  // onDelete: Restrict — a user who has created listings cannot be hard
   // deleted. This is intentional and consistent with the rest of the model:
   // users are never hard-deleted, they go to UserStatus.DEACTIVATED.
   //
   // Cascade would delete a company's whole portfolio when one employee
   // closed their account; SetNull would require user_id to be nullable,
-  // which would allow a property with no known owner at all. Restrict
+  // which would allow a listing with no known owner at all. Restrict
   // states the real rule — the creator is part of the listing's identity.
   userId String @map("user_id") @db.Uuid
-  user   User   @relation("PropertyCreator", fields: [userId], references: [id], onDelete: Restrict)
+  user   User   @relation("ListingCreator", fields: [userId], references: [id], onDelete: Restrict)
 
-  // onDelete: Restrict — org ke properties hote hue org delete nahi hoga.
+  // onDelete: Restrict — org ke listings hote hue org delete nahi hoga.
   // Org soft delete hota hai (status DEACTIVATED), hard delete se bachata hai.
   organizationId String?       @map("organization_id") @db.Uuid
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -56,25 +55,24 @@ model Property {
   slug        String  @unique
   description String? @db.Text
 
-  transactionType TransactionType @map("transaction_type")
-  propertyType    PropertyType    @default(APARTMENT) @map("property_type")
-  propertyStatus  PropertyStatus  @default(AVAILABLE) @map("property_status")
+  listingType ListingType @default(APARTMENT) @map("listing_type")
 
   // --- Location ---
-  addressLine   String?  @map("address_line")
-  city          String?
-  state         String?
-  country       String?
-  pincode       String?
-  latitude      Decimal? @db.Decimal(9, 6)
-  longitude     Decimal? @db.Decimal(9, 6)
-  googleMapLink String?  @map("google_map_link")
+  addressLine String?  @map("address_line")
+  city        String?
+  state       String?
+  country     String?
+  pincode     String?
+  latitude    Decimal? @db.Decimal(9, 6)
+  longitude   Decimal? @db.Decimal(9, 6)
 
-  // --- Property Specifics ---
+  googleMapLink String? @map("google_map_link")
+
+  // --- Listing Specifics ---
   ownershipType OwnershipType? @map("ownership_type")
   listedBy      ListedBy       @default(OWNER) @map("listed_by")
 
-  ageOfProperty Int? @map("age_of_property") // in years
+  ageOfListing Int? @map("age_of_listing") // in years
 
   // --- Amenities ---
   // ["parking", "swimming_pool", "gym", "garden", ...]
@@ -94,9 +92,12 @@ model Property {
   // Location ke advantages ka long text
   locationAdvantage  String? @map("location_advantage") @db.Text
 
+  // Brochure PDF link, market outlook aur listing-level SEO
+  brochure      String? @db.Text
+  marketOutlook String? @map("market_outlook") @db.Text
+
   // --- Media ---
   // [{"url": "...", "isFeatured": true}, ...]
-  videos Json  @default("[]") @map("videos") @db.JsonB
   images Json? @default("[]") @map("images") @db.JsonB
 
   // --- Legal & Docs ---
@@ -118,26 +119,20 @@ model Property {
   averageRating Decimal? @map("average_rating") @db.Decimal(3, 2) // 0.00-5.00
   isFeatured    Boolean  @default(false) @map("is_featured")
 
-  // --- Visibility (lifecycle) ---
-  // "isActive" boolean + "deletedAt" timestamp dono hata diye gaye —
-  // ek enum se replace. Do fields me drift ho sakta tha
-  // (isActive=false par deletedAt=null → do alag code paths
-  //  do alag answer dete hain).
-  //
-  // listingStatus = VISIBILITY (DRAFT/PUBLISHED/PAUSED/EXPIRED/REJECTED/DELETED)
-  // propertyStatus = BUSINESS REALITY (AVAILABLE/SOLD/RENTED/WITHDRAWN)
-  // Ye do alag cheezein hain, isliye do alag fields.
+  // --- Status & Lifecycle ---
+  // listingStatus = visibility + business lifecycle in one enum.
+  // Transaction-specific lifecycle lives on Sale/Rent/LeaseTransactionDetails.
   listingStatus ListingStatus @default(DRAFT) @map("listing_status")
 
   // --- Verification ---
   // SellerProfile aur Organization me bhi VerificationStatus enum hai —
-  // Property me pehle "isVerified" boolean tha, wo inconsistent tha.
+  // Listing me pehle "isVerified" boolean tha, wo inconsistent tha.
   // Ab teeno me same enum. REJECTED bhi available hai.
   verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
 
   verifiedAt     DateTime? @map("verified_at")
   verifiedBy     String?   @map("verified_by") @db.Uuid
-  verifiedByUser User?     @relation("VerifiedProperty", fields: [verifiedBy], references: [id])
+  verifiedByUser User?     @relation("VerifiedListing", fields: [verifiedBy], references: [id])
 
   // --- SEO ---
   metaTitle       String? @map("meta_title")
@@ -156,34 +151,47 @@ model Property {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  // Property pe aaye leads / inquiries / site visits
-  // Property 1 ←→ Many LeadInquiries
+  // Listing pe aaye leads / inquiries / site visits
+  // Listing 1 ←→ Many LeadInquiries
   leadInquiries LeadInquiry[]
 
-  // Is property page se pooche hue buyer sawaal
-  // Property 1 ←→ Many CommonQuestions
+  // Is listing page se pooche hue buyer sawaal
+  // Listing 1 ←→ Many CommonQuestions
   commonQuestions CommonQuestion[]
 
-  // BHK configurations (2 BHK, 3 BHK, 4 BHK...) alag price/metrics ke saath
-  // Property 1 ←→ Many Variants
-  variants PropertyVariant[]
+  // Listing configurations (1-N). Har configuration ek physical unit hai jiske
+  // type-specific details aur SALE/RENT/LEASE transaction records hote hain.
+  configurations ListingConfiguration[] @relation("ListingConfigurations")
 
-  // Property ke common sawaal-jawaab (possession, RERA, maintenance...)
-  // Property 1 ←→ Many FAQs
-  faqs PropertyFaq[]
+  villaDetails      ListingVillaDetails[]      @relation("ListingVillaDetails")
+  houseDetails      ListingHouseDetails[]      @relation("ListingHouseDetails")
+  flatDetails       ListingFlatDetails[]       @relation("ListingFlatDetails")
+  apartmentDetails  ListingApartmentDetails[]  @relation("ListingApartmentDetails")
+  pgDetails         ListingPGDetails[]         @relation("ListingPGDetails")
+  coLivingDetails   ListingCoLivingDetails[]   @relation("ListingCoLivingDetails")
+  plotDetails       ListingPlotDetails[]       @relation("ListingPlotDetails")
+  commercialDetails ListingCommercialDetails[] @relation("ListingCommercialDetails")
 
-  videoUploads Video[] @relation("PropertyVideos")
+  saleDetails  SaleTransactionDetails[]  @relation("ListingSaleDetails")
+  rentDetails  RentTransactionDetails[]  @relation("ListingRentDetails")
+  leaseDetails LeaseTransactionDetails[] @relation("ListingLeaseDetails")
 
-  // Kis user ne property like/wishlist ki
-  // Property 1 ←→ Many Likes
-  likes PropertyLike[]
+  // Listing ke common sawaal-jawaab (possession, RERA, maintenance...)
+  // Listing 1 ←→ Many FAQs
+  faqs ListingFaq[]
 
-  // Kisi bhi user ne property ko ratings/comments diye
-  // Property 1 ←→ Many Ratings
-  ratings PropertyRating[]
+  videoUploads Video[] @relation("ListingVideos")
 
-  // Property par lage add-on/boost purchases (targetEntityId se linked)
-  addOnsSubscribed AddOnSubscribed[] @relation("PropertyAddOnsSubscribed")
+  // Kis user ne listing like/wishlist ki
+  // Listing 1 ←→ Many Likes
+  likes ListingLike[]
+
+  // Kisi bhi user ne listing ko ratings/comments diye
+  // Listing 1 ←→ Many Ratings
+  ratings ListingRating[]
+
+  // Listing par lage add-on/boost purchases (targetEntityId se linked)
+  addOnsSubscribed AddOnSubscribed[] @relation("ListingAddOnsSubscribed")
 
   // NOTE: "public search" partial index (created_at DESC, sirf PUBLISHED
   // + AVAILABLE/UNDER_OFFER) SCHEMA me nahi hai — Prisma ke partial index
@@ -195,11 +203,9 @@ model Property {
   @@index([organizationId])
   @@index([listingStatus])
   @@index([verificationStatus])
-  @@index([propertyType])
-  @@index([transactionType])
-  @@index([propertyStatus])
+  @@index([listingType])
   @@index([city])
   @@index([state])
   @@index([isFeatured])
-  @@map("properties")
+  @@map("listings")
 }

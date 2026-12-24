@@ -3,7 +3,7 @@
 // ============================================================
 // Registration ke ek hi transaction me AUTOMATICALLY create hota hai.
 // Har user by default buyer hai — buyer profile ke bina
-// koi property search, lead, site visit ya question nahi kar sakta.
+// koi listing search, lead, site visit ya question nahi kar sakta.
 // Ek User ka ek hi BuyerProfile hoga (1-to-1 relation).
 //
 // NOTE: Ye SellerProfile se ALAG hai. Ek user dono ho sakta hai:
@@ -32,7 +32,7 @@ model BuyerProfile {
   // Buyer ki preferences - flexible JSONB field
   // Example: { "budget_min": 500000, "budget_max": 5000000,
   //            "preferred_cities": ["Mumbai", "Pune"],
-  //            "property_types": ["Apartment", "Villa"] }
+  //            "listing_types": ["Apartment", "Villa"] }
   preferences Json? @default("{}") @db.JsonB
 
   // --- Timestamps ---

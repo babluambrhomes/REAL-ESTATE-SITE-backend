@@ -24,15 +24,15 @@ model User {
   createdOrganizations Organization[]
 
   // Properties is user ne create ki (userId = creator).
-  // NOTE: pehle Property.sellerId mandatory SellerProfile se linked tha,
+  // NOTE: pehle Listing.sellerId mandatory SellerProfile se linked tha,
   // ab ownership userId + organizationId se decide hoti hai.
   //
   //   Individual seller (Monit)  → userId=Monit, organizationId=NULL
   //   Org member (Amit @ O1)    → userId=Amit,  organizationId=O1
   //
-  // Isi wajah se ye relation alag naam ("PropertyCreator") se hai —
+  // Isi wajah se ye relation alag naam ("ListingCreator") se hai —
   // verifiedBy ke saath dono User se hain, dono ko alag relation chahiye.
-  createdProperties Property[] @relation("PropertyCreator")
+  createdListings Listing[] @relation("ListingCreator")
 
   createdVideos Video[] @relation("VideoCreator")
 
@@ -42,8 +42,8 @@ model User {
   verifiedOrgSellerProfiles SellerProfile[]              @relation("VerifiedOrgSeller")
   verifiedSellerDocuments   SellerVerificationDocument[] @relation("VerifiedDocument")
 
-  // Platform staff ne kaunsi properties verify ki
-  verifiedProperties Property[] @relation("VerifiedProperty")
+  // Platform staff ne kaunsi listings verify ki
+  verifiedListings Listing[] @relation("VerifiedListing")
 
   // Buyer ne jo ratings diye
   sellerRatingsGiven SellerRating[]
@@ -69,18 +69,18 @@ model User {
   // User jo platform ka owner hai
   ownedPlatform Platform? @relation("PlatformOwner")
 
-  // User ne kin properties ko like/wishlist kiya
-  propertyLikes PropertyLike[]
+  // User ne kin listings ko like/wishlist kiya
+  listingLikes ListingLike[]
 
-  // User ne kin properties ko ratings/comments diye
-  propertyRatingsGiven PropertyRating[]
+  // User ne kin listings ko ratings/comments diye
+  listingRatingsGiven ListingRating[]
 
   happyCustomers HappyCustomer[]
 
   supportTicketsRequested SupportTicket[] @relation("SupportTicketRequester")
 
   importedExternalLeadDetails ExternalLeadDetail[] @relation("ExternalLeadImportedBy")
-  supportTicketsAssigned  SupportTicket[] @relation("SupportTicketAssignee")
+  supportTicketsAssigned      SupportTicket[]      @relation("SupportTicketAssignee")
 
   memberships         Member[]
   createdRoles        Role[]
@@ -93,8 +93,8 @@ model User {
 
   // Monetization audit relations
   subscriptionPlansSubscribedCreated SubscriptionPlanSubscribed[] @relation("SubscriptionPlanSubscribedCreatedBy")
-  addOnsSubscribedCreated            AddOnSubscribed[]           @relation("AddOnSubscribedCreatedBy")
-  paymentsMade                       Payment[]                   @relation("PaymentPayer")
+  addOnsSubscribedCreated            AddOnSubscribed[]            @relation("AddOnSubscribedCreatedBy")
+  paymentsMade                       Payment[]                    @relation("PaymentPayer")
 
   @@index([email])
   @@index([phone])

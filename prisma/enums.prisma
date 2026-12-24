@@ -26,7 +26,7 @@ enum UserStatus {
 //   Organization  → OrganizationStatus.DEACTIVATED
 //   Member        → MemberStatus.REMOVED
 //   BlogPost      → BlogStatus.ARCHIVED
-//   Property      → ListingStatus.DELETED
+//   Listing      → ListingStatus.DELETED
 //   SellerProfile → SellerStatus.DELETED
 //   BuyerProfile  → BuyerStatus.DELETED
 
@@ -143,11 +143,11 @@ enum Gender {
 }
 
 // ============================================================
-// PROPERTY ENUMS
+// LISTING ENUMS
 // ============================================================
 
-// Property ka type - Market me common types
-enum PropertyType {
+// Listing ka type - Market me common types
+enum ListingType {
   APARTMENT
   HOUSE
   VILLA
@@ -175,24 +175,14 @@ enum TransactionType {
   LEASE
 }
 
-// Property ki current status
-enum PropertyStatus {
-  DRAFT // Abhi published nahi hua
-  AVAILABLE // Available for sale/rent
-  UNDER_OFFER // Offer aaya hai
-  SOLD // Sold ho gayi
-  RENTED // Rent pe di gayi
-  LEASED // Lease pe di gayi
-  WITHDRAWN // Market se hata li
-}
-
 enum ListingStatus {
-  DRAFT
-  PUBLISHED
-  PAUSED
-  EXPIRED
-  REJECTED
-  DELETED // Soft delete — listing hamesha ke liye hidden, kabhi physically delete nahi hota
+  DRAFT // Listing abhi publish nahi hui
+  PUBLISHED // Marketplace par live aur available
+  UNDER_OFFER // Offer receive hua hai
+  PAUSED // Temporarily hidden
+  EXPIRED // Listing ki validity expire ho gayi
+  REJECTED // Admin ne reject kar di
+  DELETED // Soft delete
 }
 
 // Furnishing status
@@ -217,18 +207,38 @@ enum ListedBy {
   BUILDER // Builder ne list kiya
 }
 
-// Property variant ka price kis basis pe hai
+// Listing variant ka price kis basis pe hai
 enum PriceUnit {
   TOTAL // One-time total price (sale)
   PER_MONTH // Rent per month
   PER_YEAR // Rent per year
 }
 
-// Property ki construction/availability status
+// Listing ki construction/availability status
 enum ConstructionStatus {
   READY_TO_MOVE
   UNDER_CONSTRUCTION
   NEW_LAUNCH // Abhi naya launch hua
+}
+
+// Listing type-specific detail enums
+enum FacingDirection {
+  NORTH
+  SOUTH
+  EAST
+  WEST
+  NORTH_EAST
+  NORTH_WEST
+  SOUTH_EAST
+  SOUTH_WEST
+}
+
+enum ParkingType {
+  OPEN
+  COVERED
+  BASEMENT
+  STREET
+  NONE
 }
 
 // ============================================================
@@ -263,7 +273,7 @@ enum LeadOwnerScope {
 enum LeadType {
   GENERAL // Enquiry form / WhatsApp / Call / Callback / Contact
   ORGANIZATION_INQUIRY // Organization public page ka "interested" form
-  SITE_VISIT // Property/project site visit booking
+  SITE_VISIT // Listing/project site visit booking
 }
 
 // LeadInquiry ka status - pipeline + site visit scheduling dono.
@@ -301,7 +311,6 @@ enum LeadSource {
   MANUAL
   OTHER
 }
-
 
 enum IntegrationProvider {
   GOOGLE_ADS

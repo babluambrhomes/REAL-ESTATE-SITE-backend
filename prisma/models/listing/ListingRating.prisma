@@ -1,7 +1,7 @@
 // ============================================================
-// TABLE: PROPERTY RATINGS (Ratings + Comments)
+// TABLE: LISTING RATINGS (Ratings + Comments)
 // ============================================================
-// Koi bhi user property ko rating de sakta hai (1-5) aur optional
+// Koi bhi user listing ko rating de sakta hai (1-5) aur optional
 // comment likh sakta hai. Seller rating jaisa hi pattern — ek
 // row me rating + comment.
 //
@@ -11,21 +11,21 @@
 //   3. Platform approve kare → PUBLISHED
 //      Platform reject kare → HIDDEN
 //
-// Ek user ek property ko sirf ek baar rating de sakta hai.
-// Property.ratingCount / averageRating counters ko sync karna
+// Ek user ek listing ko sirf ek baar rating de sakta hai.
+// Listing.ratingCount / averageRating counters ko sync karna
 // (submit/approve/delete pe transactionally).
 //
 // Relations:
-//   PropertyRating Many ←→ 1 Property
-//   PropertyRating Many ←→ 1 User (reviewer)
+//   ListingRating Many ←→ 1 Listing
+//   ListingRating Many ←→ 1 User (reviewer)
 // ============================================================
 
-model PropertyRating {
+model ListingRating {
   id String @id @default(uuid()) @db.Uuid
 
-  // --- Property Link ---
-  propertyId String   @map("property_id") @db.Uuid
-  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  // --- Listing Link ---
+  listingId String  @map("listing_id") @db.Uuid
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   // --- Reviewer Link ---
   userId String @map("user_id") @db.Uuid
@@ -42,9 +42,9 @@ model PropertyRating {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  // Ek user ek property ki ek hi rating de sakta hai
-  @@unique([propertyId, userId])
-  @@index([propertyId, status])
+  // Ek user ek listing ki ek hi rating de sakta hai
+  @@unique([listingId, userId])
+  @@index([listingId, status])
   @@index([userId])
-  @@map("property_ratings")
+  @@map("listing_ratings")
 }

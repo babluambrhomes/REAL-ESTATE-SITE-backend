@@ -26,7 +26,7 @@ model Payment {
   addOnOption   AddOnOption? @relation(fields: [addOnOptionId], references: [id], onDelete: SetNull)
 
   // Target records created after payment
-  subscriptionPlanSubscribedId String?                    @map("subscription_plan_subscribed_id") @db.Uuid
+  subscriptionPlanSubscribedId String?                     @map("subscription_plan_subscribed_id") @db.Uuid
   subscriptionPlanSubscribed   SubscriptionPlanSubscribed? @relation(fields: [subscriptionPlanSubscribedId], references: [id], onDelete: SetNull)
 
   addOnSubscribedId String?          @map("add_on_subscribed_id") @db.Uuid

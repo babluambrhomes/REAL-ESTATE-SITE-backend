@@ -22,7 +22,7 @@ model SellerCategory {
 
   // --- Slug ---
   // URL-friendly name for filtering/searching
-  // "builder", "property-broker", "home-loan-consultant"
+  // "builder", "listing-broker", "home-loan-consultant"
   slug String @unique
 
   // --- Description ---

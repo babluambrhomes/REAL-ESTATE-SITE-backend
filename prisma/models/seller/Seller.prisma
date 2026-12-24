@@ -2,12 +2,12 @@
 // TABLE 4: SELLER PROFILES
 // ============================================================
 // SellerProfile = actual SELLING ENTITY (public-facing profile).
-// Ye "user" nahi hai — ye wo cheez hai jiske against properties
+// Ye "user" nahi hai — ye wo cheez hai jiske against listings
 // list hoti hain aur buyers inquiry karte hain.
 //
 // Do type ke sellers hain:
 //   1. INDIVIDUAL   → userId = <user>, organizationId = NULL
-//                     (Monit: "main individually property sell karunga")
+//                     (Monit: "main individually listing sell karunga")
 //   2. ORGANIZATION → userId = NULL, organizationId = <org>
 //                     (Sohan Company ka public profile — Sohan ki nahi!)
 //
@@ -185,15 +185,15 @@ model SellerProfile {
   // SellerProfile 1 ←→ Many Ratings
   ratings SellerRating[]
 
-  // Seller ki properties
-  // NOTE: Relation REMOVED — properties ab SellerProfile se linked NAHI hain.
-  // Property.userId (creator) + Property.organizationId se ownership decide hoti hai.
+  // Seller ki listings
+  // NOTE: Relation REMOVED — listings ab SellerProfile se linked NAHI hain.
+  // Listing.userId (creator) + Listing.organizationId se ownership decide hoti hai.
   // Reason: "Sohan" (user) aur "Sohan Company" (org) ko mix na karo —
-  // org member ki banayi property userId=member + organizationId=org dono set karti hai.
+  // org member ki banayi listing userId=member + organizationId=org dono set karti hai.
   //
   // Properties fetch karne ke liye:
-  //   INDIVIDUAL seller : properties(user_id = seller.userId, organization_id = NULL)
-  //   ORG seller        : properties(organization_id = seller.organizationId)
+  //   INDIVIDUAL seller : listings(user_id = seller.userId, organization_id = NULL)
+  //   ORG seller        : listings(organization_id = seller.organizationId)
 
   // Seller ko followers
   // SellerProfile 1 ←→ Many Follows
@@ -204,7 +204,7 @@ model SellerProfile {
   // SellerProfile 1 ←→ Many FAQs
   faqs CommonFaq[]
 
-  // Seller profile / property form / site visit — sabhi leads ek hi table me
+  // Seller profile / listing form / site visit — sabhi leads ek hi table me
   // SellerProfile 1 ←→ Many LeadInquiries
   leadInquiries LeadInquiry[]
 
@@ -221,9 +221,9 @@ model SellerProfile {
   videoUploads Video[] @relation("SellerVideos")
 
   // Monetization (optional direct links; ownerType+ownerId source of truth)
-  payments                   Payment[]                   @relation("SellerProfilePayments")
+  payments                    Payment[]                    @relation("SellerProfilePayments")
   subscriptionPlansSubscribed SubscriptionPlanSubscribed[] @relation("SellerProfileSubscriptionPlansSubscribed")
-  addOnsSubscribed           AddOnSubscribed[]           @relation("SellerProfileAddOnsSubscribed")
+  addOnsSubscribed            AddOnSubscribed[]            @relation("SellerProfileAddOnsSubscribed")
 
   leadIntegrations LeadIntegration[] @relation("SellerLeadIntegrations")
   leadAutomations  LeadAutomation[]  @relation("SellerLeadAutomations")

@@ -1,0 +1,41 @@
+// ============================================================
+// TABLE: LISTING LEASE DETAILS
+// ============================================================
+// Lease-specific pricing and terms for one ListingConfiguration.
+//
+// Relations:
+//   LeaseTransactionDetails 1 → 0..1 ListingConfiguration ("ConfigurationLeaseDetails")
+// ============================================================
+
+model LeaseTransactionDetails {
+  id              String               @id @default(uuid()) @db.Uuid
+  configurationId String               @unique @map("configuration_id") @db.Uuid
+  configuration   ListingConfiguration @relation("ConfigurationLeaseDetails", fields: [configurationId], references: [id], onDelete: Cascade)
+  listingId       String               @map("listing_id") @db.Uuid
+  listing         Listing              @relation("ListingLeaseDetails", fields: [listingId], references: [id], onDelete: Cascade)
+
+  transactionType TransactionType @default(LEASE) @map("transaction_type")
+  listingStatus   ListingStatus   @default(DRAFT) @map("listing_status")
+
+  leaseAmount         Decimal   @map("lease_amount") @db.Decimal(12, 2)
+  leaseDurationMonths Int?      @map("lease_duration_months")
+  securityDeposit     Decimal?  @map("security_deposit") @db.Decimal(12, 2)
+  maintenanceCharges  Decimal?  @map("maintenance_charges") @db.Decimal(12, 2)
+  lockInPeriodMonths  Int?      @map("lock_in_period_months")
+  noticePeriodDays    Int?      @map("notice_period_days")
+  leaseStartDate      DateTime? @map("lease_start_date") @db.Date
+  renewalAllowed      Boolean   @default(false) @map("renewal_allowed")
+  renewalTerms        String?   @map("renewal_terms") @db.Text
+  isNegotiable        Boolean   @default(false) @map("is_negotiable")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([configurationId, transactionType])
+  @@index([configurationId])
+  @@index([listingStatus])
+  @@index([transactionType, listingStatus])
+  @@index([leaseAmount])
+  @@index([listingId])
+  @@map("listing_lease_details")
+}

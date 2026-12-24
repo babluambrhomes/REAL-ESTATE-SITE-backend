@@ -1,0 +1,44 @@
+// ============================================================
+// TABLE: LISTING PLOT DETAILS
+// ============================================================
+// Plot-specific physical information for one ListingConfiguration.
+// Plot area lives here as plotArea/plotAreaUnit. Pricing lives on
+// SaleTransactionDetails / RentTransactionDetails / LeaseTransactionDetails.
+//
+// Relations:
+//   ListingPlotDetails 1 → 0..1 ListingConfiguration ("ConfigurationPlotDetails")
+// ============================================================
+
+model ListingPlotDetails {
+  id              String               @id @default(uuid()) @db.Uuid
+  configurationId String               @unique @map("configuration_id") @db.Uuid
+  configuration   ListingConfiguration @relation("ConfigurationPlotDetails", fields: [configurationId], references: [id], onDelete: Cascade)
+  listingId       String               @map("listing_id") @db.Uuid
+  listing         Listing              @relation("ListingPlotDetails", fields: [listingId], references: [id], onDelete: Cascade)
+
+  plotArea     Decimal @map("plot_area") @db.Decimal(12, 2)
+  plotAreaUnit String  @map("plot_area_unit")
+
+  availabilityStatus ConstructionStatus? @map("construction_status")
+  possessionDate     DateTime?           @map("possession_date") @db.Date
+  inventoryCount     Int                 @default(0) @map("inventory_count")
+
+  images  Json? @default("[]") @db.JsonB
+  tour360 Json? @default("[]") @map("tour_360") @db.JsonB
+
+  plotLength    Decimal?         @map("plot_length") @db.Decimal(10, 2)
+  plotWidth     Decimal?         @map("plot_width") @db.Decimal(10, 2)
+  dimensionUnit String?          @map("dimension_unit")
+  facing        FacingDirection?
+  roadWidth     Decimal?         @map("road_width") @db.Decimal(10, 2)
+  roadWidthUnit String?          @map("road_width_unit")
+  isCornerPlot  Boolean?         @map("is_corner_plot")
+  approvedBy    String?          @map("approved_by")
+  landUse       String?          @map("land_use")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([listingId])
+  @@map("listing_plot_details")
+}
