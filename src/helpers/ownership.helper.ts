@@ -11,14 +11,14 @@ import { AuthRequest, SellerContext } from "../types";
  * edit their own PAUSED or DRAFT listings, they just should not show up
  * in public listings.
  */
-export const NOT_DELETED: Prisma.PropertyWhereInput = {
+export const NOT_DELETED: Prisma.ListingWhereInput = {
   listingStatus: { not: ListingStatus.DELETED },
 };
 
 /**
- * The set of properties the acting context is allowed to manage.
+ * The set of listings the acting context is allowed to manage.
  *
- * This is the single source of truth for property ownership. It lives in
+ * This is the single source of truth for listing ownership. It lives in
  * one helper because getting it subtly wrong in four different services
  * is exactly how a seller ends up editing a competitor's listing.
  *
@@ -33,20 +33,20 @@ export const NOT_DELETED: Prisma.PropertyWhereInput = {
  *                  created — otherwise an org's listings would become
  *                  unmanageable as staff rotate)
  */
-export const ownedPropertyWhere = (ctx: SellerContext): Prisma.PropertyWhereInput =>
+export const ownedListingWhere = (ctx: SellerContext): Prisma.ListingWhereInput =>
   ctx.organizationId
     ? { organizationId: ctx.organizationId, ...NOT_DELETED }
     : { userId: ctx.userId, organizationId: null, ...NOT_DELETED };
 
-/** ownedPropertyWhere + extra filters, for list queries. */
-export const ownedPropertyWhereWith = (
+/** ownedListingWhere + extra filters, for list queries. */
+export const ownedListingWhereWith = (
   ctx: SellerContext,
-  extra: Prisma.PropertyWhereInput
-): Prisma.PropertyWhereInput => ({ ...ownedPropertyWhere(ctx), ...extra });
+  extra: Prisma.ListingWhereInput
+): Prisma.ListingWhereInput => ({ ...ownedListingWhere(ctx), ...extra });
 
-/** Narrows a property relation filter down to owned properties. */
-export const ownedPropertyRelation = (ctx: SellerContext): Prisma.PropertyWhereInput =>
-  ownedPropertyWhere(ctx);
+/** Narrows a listing relation filter down to owned listings. */
+export const ownedListingRelation = (ctx: SellerContext): Prisma.ListingWhereInput =>
+  ownedListingWhere(ctx);
 
 /**
  * Pulls the resolved selling context off the request.
@@ -91,9 +91,9 @@ export const assertRequestedOrgMatchesContext = (
 };
 
 /**
- * The columns needed to render a property's public seller identity.
+ * The columns needed to render a listing's public seller identity.
  *
- * Property no longer points at a SellerProfile directly, so the profile
+ * Listing no longer points at a SellerProfile directly, so the profile
  * has to be reached through whichever side owns it: `user.sellerProfile`
  * for individual sellers, `organization.sellerProfile` for companies.
  * Exactly one of the two is ever populated (enforced by a CHECK).
@@ -121,15 +121,15 @@ export type SellerIdentity = {
 };
 
 /**
- * Resolves the single public-facing seller for a property.
+ * Resolves the single public-facing seller for a listing.
  *
- * Org properties prefer the org profile; individual properties use the
- * user's own. Returns null rather than throwing because a property can
+ * Org listings prefer the org profile; individual listings use the
+ * user's own. Returns null rather than throwing because a listing can
  * outlive a deleted seller profile and the public page should still load
  * with the listing — just without a seller card.
  */
-export const resolveSellerIdentity = (property: {
+export const resolveSellerIdentity = (listing: {
   user?: { sellerProfile?: SellerIdentity | null } | null;
   organization?: { sellerProfile?: SellerIdentity | null } | null;
 }): SellerIdentity | null =>
-  property.organization?.sellerProfile ?? property.user?.sellerProfile ?? null;
+  listing.organization?.sellerProfile ?? listing.user?.sellerProfile ?? null;

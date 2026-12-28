@@ -41,7 +41,7 @@ const canManagePost = checkSellerPermission("blogPost:manage");
  * company; see resolveRequestedOrgId.
  *
  * Reads only need checkSeller. Anything that creates, edits or publishes is
- * gated on checkSellerVerified, matching propertyFaq: an unverified seller can
+ * gated on checkSellerVerified, matching listingFaq: an unverified seller can
  * look at their drafts but cannot put words in front of buyers.
  */
 router.get("/", protect, checkSeller, listMyPosts);

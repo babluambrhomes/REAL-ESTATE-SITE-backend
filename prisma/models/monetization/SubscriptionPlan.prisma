@@ -16,7 +16,7 @@ model SubscriptionPlan {
   currency     String         @default("INR") @map("currency")
 
   // Dynamic limits (admin bina schema change add kar sake)
-  // e.g. {"propertyListings":10,"activeListings":10,"leadsPerProperty":15,"teamMembers":1}
+  // e.g. {"activeListings":10,"activeListings":10,"leadsPerListing":15,"teamMembers":1}
   limits   Json     @default("{}") @map("limits") @db.JsonB
   features String[] @default([]) @map("features")
 

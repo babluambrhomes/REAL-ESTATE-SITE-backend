@@ -96,7 +96,7 @@ export const findExistingSellingEntity = async (
  * Guards the `become-seller` entry point.
  *
  * A company's listings are claims made by the company, so an owner listing
- * properties under their own name would create a second, unverifiable public
+ * listings under their own name would create a second, unverifiable public
  * presence for the same brokerage.
  */
 export const assertCanBecomeIndividualSeller = async (

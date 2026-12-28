@@ -23,8 +23,6 @@ model ListingPlotDetails {
   possessionDate     DateTime?           @map("possession_date") @db.Date
   inventoryCount     Int                 @default(0) @map("inventory_count")
 
-  images  Json? @default("[]") @db.JsonB
-  tour360 Json? @default("[]") @map("tour_360") @db.JsonB
 
   plotLength    Decimal?         @map("plot_length") @db.Decimal(10, 2)
   plotWidth     Decimal?         @map("plot_width") @db.Decimal(10, 2)

@@ -1,0 +1,29 @@
+info:
+  name: Update Variant
+  type: http
+  seq: 11
+
+http:
+  method: PATCH
+  url: "{{base_url}}api/v1/listings/{{listingId}}/variants/{{variantId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: x-organization-id
+      value: "{{organizationId}}"
+  body:
+    type: json
+    data: |-
+      {
+          "variantName":  "2 BHK Garden View",
+          "price":  17500000,
+          "inventoryCount":  8,
+          "furnishingStatus":  "SEMI_FURNISHED"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

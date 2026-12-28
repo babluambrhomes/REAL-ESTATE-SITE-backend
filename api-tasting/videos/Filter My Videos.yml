@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{base_url}}api/v1/videos/my?page=1&limit=10&status=READY&entityType=PROPERTY"
+  url: "{{base_url}}api/v1/videos/my?page=1&limit=10&status=READY&entityType=LISTING"
   headers:
     - name: Authorization
       value: Bearer {{accessToken}}

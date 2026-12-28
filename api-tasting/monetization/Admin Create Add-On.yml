@@ -13,8 +13,8 @@ http:
     type: json
     data: |-
       {
-        "code": "EXTRA_PROPERTY_DEMO",
-        "name": "Extra Property Listings Demo",
+        "code": "EXTRA_LISTING_DEMO",
+        "name": "Extra Listings Demo",
         "description": "Demo quota add-on",
         "category": "LISTING",
         "applicableTo": "ALL",

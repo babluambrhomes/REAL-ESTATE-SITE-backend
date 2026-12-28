@@ -28,7 +28,7 @@ export const SELLER_CATEGORIES: SellerCategorySeed[] = [
   {
     name: "Broker",
     slug: "broker",
-    description: "Property brokers dealing in resale and rental listings",
+    description: "Listing brokers dealing in resale and rental listings",
     isActive: true,
   },
   {
@@ -40,7 +40,7 @@ export const SELLER_CATEGORIES: SellerCategorySeed[] = [
   {
     name: "Developer",
     slug: "developer",
-    description: "Large-scale property developers and land developers",
+    description: "Large-scale real estate developers and land developers",
     isActive: true,
   },
   {

@@ -31,7 +31,7 @@
 //   Organization 1 ←→ Many Members
 //   Organization 1 ←→ Many Roles
 //   Organization 1 ←→ Many Invitations
-//   Organization 1 ←→ Many Properties
+//   Organization 1 ←→ Many Listings
 //   Organization Many ←→ 1 User (created_by)
 // ============================================================
 
@@ -120,7 +120,7 @@ model Organization {
   verificationDocuments SellerVerificationDocument[]
 
   // Is organization ki listings
-  // Organization 1 ←→ Many Properties
+  // Organization 1 ←→ Many Listings
   listings Listing[]
 
   // Organization ke blog posts

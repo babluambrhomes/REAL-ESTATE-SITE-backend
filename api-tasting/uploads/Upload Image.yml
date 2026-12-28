@@ -17,7 +17,7 @@ http:
         value: []
       - name: folder
         type: text
-        value: "properties"
+        value: "listings"
       - name: visibility
         type: text
         value: "PUBLIC"

@@ -86,8 +86,8 @@ const startTimeInFuture = (d: { startTime: string }) => new Date(d.startTime) > 
 const targetRefine = (data: {
   sellerId?: string;
   organizationId?: string;
-  propertyId?: string;
-}) => Boolean(data.sellerId || data.organizationId || data.propertyId);
+  listingId?: string;
+}) => Boolean(data.sellerId || data.organizationId || data.listingId);
 
 const contactShape = {
   name: z.string().min(2, "Name must be at least 2 characters").max(200).trim().optional(),
@@ -99,11 +99,11 @@ const contactShape = {
 const targetShape = {
   sellerId: z.string().uuid("Invalid seller").optional(),
   organizationId: z.string().uuid("Invalid organization").optional(),
-  propertyId: z.string().uuid("Invalid property").optional(),
+  listingId: z.string().uuid("Invalid listing").optional(),
 };
 
 /**
- * General lead — property/seller/org me se koi ek target chahiye.
+ * General lead — listing/seller/org me se koi ek target chahiye.
  * name/phone optional because login required; service profile se fallback karta hai.
  */
 export const createGeneralLeadSchema = z
@@ -113,7 +113,7 @@ export const createGeneralLeadSchema = z
     ...contactShape,
   })
   .refine(targetRefine, {
-    message: "sellerId, organizationId or propertyId is required",
+    message: "sellerId, organizationId or listingId is required",
     path: ["sellerId"],
   });
 
@@ -146,7 +146,7 @@ export const createSiteVisitSchema = z
     ...visitTimeShape,
   })
   .refine(targetRefine, {
-    message: "sellerId, organizationId or propertyId is required",
+    message: "sellerId, organizationId or listingId is required",
     path: ["sellerId"],
   })
   .refine(endTimeAfterStart, { message: "endTime must be after startTime", path: ["endTime"] })
@@ -186,7 +186,7 @@ export const listLeadInquiriesQuerySchema = z
     type: z.enum(inquiryTypes).optional(),
     status: z.enum(allStatuses).optional(),
     source: z.enum(inquirySources).optional(),
-    propertyId: z.string().uuid("Invalid property").optional(),
+    listingId: z.string().uuid("Invalid listing").optional(),
     assignedToMemberId: z.string().uuid("Invalid member").optional(),
     from: isoDateTimeString.optional(),
     to: isoDateTimeString.optional(),

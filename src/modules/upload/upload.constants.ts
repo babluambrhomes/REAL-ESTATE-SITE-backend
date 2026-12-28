@@ -8,7 +8,7 @@ export const VIDEO_MAX_LENGTH_SECONDS = 50;
 export const VIDEO_UPLOAD_TIMEOUT_SECONDS = 60 * 60; // signed URL valid for 1 hour
 export const VIDEO_ALLOWED_EXTENSIONS = [".mp4", ".mov", ".m4v", ".webm", ".mkv"] as const;
 
-export const VIDEO_ENTITY_TYPES = ["PROPERTY", "SELLER", "ORGANIZATION"] as const;
+export const VIDEO_ENTITY_TYPES = ["LISTING", "SELLER", "ORGANIZATION"] as const;
 
 export const VIDEO_STATUSES = [
   "WAITING",

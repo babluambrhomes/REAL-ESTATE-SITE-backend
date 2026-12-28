@@ -44,8 +44,7 @@ export interface VideoPresignResult {
   size: number;
   length: number;
   entityType: VideoEntityType;
-  propertyId: string | null;
-  variantId: string | null;
+  listingId: string | null;
   sellerId: string | null;
   organizationId: string | null;
   uploadId: string;
@@ -55,8 +54,7 @@ export interface VideoPresignResult {
 
 type VideoTarget = {
   entityType: VideoEntityType;
-  propertyId: string | null;
-  variantId: string | null;
+  listingId: string | null;
   sellerId: string | null;
   organizationId: string | null;
 };
@@ -88,7 +86,7 @@ type VideoPermission = "video:upload" | "video:read" | "video:delete";
 /**
  * Permissions are checked in the scope that OWNS the target, never in the
  * scope named by a request header. Otherwise a member with video:upload in
- * org A could upload onto org B's property where they only have read access.
+ * org A could upload onto org B's listing where they only have read access.
  */
 const assertIndividualVideoPermission = async (
   userId: string,
@@ -138,27 +136,27 @@ const assertOrgVideoPermission = async (
   await assertOrgPermission(userId, organizationId, [key]);
 };
 
-const assertPropertyVideoPermission = async (
+const assertListingVideoPermission = async (
   userId: string,
-  propertyId: string,
+  listingId: string,
   key: VideoPermission
 ): Promise<void> => {
-  const property = await prisma.property.findFirst({
-    where: { id: propertyId, listingStatus: { not: ListingStatus.DELETED } },
+  const listing = await prisma.listing.findFirst({
+    where: { id: listingId, listingStatus: { not: ListingStatus.DELETED } },
     select: { userId: true, organizationId: true },
   });
 
-  if (!property) {
-    throw new ApiError(404, "Property not found or not accessible");
+  if (!listing) {
+    throw new ApiError(404, "Listing not found or not accessible");
   }
 
-  if (property.organizationId) {
-    await assertOrgVideoPermission(userId, property.organizationId, key);
+  if (listing.organizationId) {
+    await assertOrgVideoPermission(userId, listing.organizationId, key);
     return;
   }
 
-  if (property.userId !== userId) {
-    throw new ApiError(404, "Property not found or not accessible");
+  if (listing.userId !== userId) {
+    throw new ApiError(404, "Listing not found or not accessible");
   }
 
   await assertIndividualVideoPermission(userId, key);
@@ -169,7 +167,7 @@ const resolveVideoTarget = async (
   input: VideoPresignInput
 ): Promise<VideoTarget> => {
   const targetCount = [
-    input.propertyId,
+    input.listingId,
     input.sellerId,
     input.organizationId,
   ].filter(Boolean).length;
@@ -177,32 +175,16 @@ const resolveVideoTarget = async (
   if (targetCount !== 1) {
     throw new ApiError(
       400,
-      "Exactly one of propertyId, sellerId or organizationId is required"
+      "Exactly one of listingId, sellerId or organizationId is required"
     );
   }
 
-  if (input.variantId && !input.propertyId) {
-    throw new ApiError(400, "variantId can only be used with propertyId");
-  }
-
-  if (input.propertyId) {
-    await assertPropertyVideoPermission(userId, input.propertyId, "video:upload");
-
-    if (input.variantId) {
-      const variant = await prisma.propertyVariant.findFirst({
-        where: { id: input.variantId, propertyId: input.propertyId },
-        select: { id: true },
-      });
-
-      if (!variant) {
-        throw new ApiError(404, "Variant not found on this property");
-      }
-    }
+  if (input.listingId) {
+    await assertListingVideoPermission(userId, input.listingId, "video:upload");
 
     return {
-      entityType: VideoEntityType.PROPERTY,
-      propertyId: input.propertyId,
-      variantId: input.variantId ?? null,
+      entityType: VideoEntityType.LISTING,
+      listingId: input.listingId,
       sellerId: null,
       organizationId: null,
     };
@@ -247,8 +229,7 @@ const resolveVideoTarget = async (
 
     return {
       entityType: VideoEntityType.SELLER,
-      propertyId: null,
-      variantId: null,
+      listingId: null,
       sellerId: seller.id,
       organizationId: null,
     };
@@ -258,8 +239,7 @@ const resolveVideoTarget = async (
 
   return {
     entityType: VideoEntityType.ORGANIZATION,
-    propertyId: null,
-    variantId: null,
+    listingId: null,
     sellerId: null,
     organizationId: input.organizationId!,
   };
@@ -269,14 +249,14 @@ const assertCanManageVideo = async (
   userId: string,
   video: {
     userId: string | null;
-    propertyId: string | null;
+    listingId: string | null;
     sellerId: string | null;
     organizationId: string | null;
   },
   key: VideoPermission
 ): Promise<void> => {
-  if (video.propertyId) {
-    await assertPropertyVideoPermission(userId, video.propertyId, key);
+  if (video.listingId) {
+    await assertListingVideoPermission(userId, video.listingId, key);
     return;
   }
 
@@ -362,9 +342,8 @@ export const createVideoPresign = async (
         platformId,
         userId,
         entityType: target.entityType,
-        propertyId: target.propertyId,
-        variantId: target.variantId,
-        sellerId: target.sellerId,
+        listingId: target.listingId,
+          sellerId: target.sellerId,
         organizationId: target.organizationId,
         name,
         originalName: input.name,
@@ -385,8 +364,7 @@ export const createVideoPresign = async (
     size: input.size,
     length: input.length,
     entityType: target.entityType,
-    propertyId: target.propertyId,
-    variantId: target.variantId,
+    listingId: target.listingId,
     sellerId: target.sellerId,
     organizationId: target.organizationId,
     uploadId: upload.id,
@@ -445,7 +423,7 @@ export const getVideoStatus = async (userId: string, videoId: string) => {
     select: {
       id: true,
       userId: true,
-      propertyId: true,
+      listingId: true,
       sellerId: true,
       organizationId: true,
       status: true,
@@ -483,15 +461,15 @@ export const listVideosForEntity = async (
     ...buildPagination(0, page, limit),
   });
 
-  if (entityType === VideoEntityType.PROPERTY) {
-    const property = await prisma.property.findFirst({
+  if (entityType === VideoEntityType.LISTING) {
+    const listing = await prisma.listing.findFirst({
       where: {
         id: entityId,
         listingStatus: { not: ListingStatus.DELETED },
       },
       select: { id: true },
     });
-    if (!property) return emptyResult();
+    if (!listing) return emptyResult();
   } else if (entityType === VideoEntityType.SELLER) {
     const seller = await prisma.sellerProfile.findFirst({
       where: {
@@ -510,8 +488,8 @@ export const listVideosForEntity = async (
   }
 
   const where: Prisma.VideoWhereInput =
-    entityType === VideoEntityType.PROPERTY
-      ? { propertyId: entityId, status: VideoStatus.READY }
+    entityType === VideoEntityType.LISTING
+      ? { listingId: entityId, status: VideoStatus.READY }
       : entityType === VideoEntityType.SELLER
         ? { sellerId: entityId, status: VideoStatus.READY }
         : { organizationId: entityId, status: VideoStatus.READY };
@@ -539,7 +517,7 @@ export const cancelVideo = async (userId: string, videoId: string) => {
     select: {
       id: true,
       userId: true,
-      propertyId: true,
+      listingId: true,
       sellerId: true,
       organizationId: true,
       status: true,
@@ -575,7 +553,7 @@ export const deleteVideo = async (userId: string, videoId: string) => {
     select: {
       id: true,
       userId: true,
-      propertyId: true,
+      listingId: true,
       sellerId: true,
       organizationId: true,
       status: true,

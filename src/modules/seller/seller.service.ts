@@ -110,8 +110,8 @@ const sellerProfileSelect = {
       person: { select: { firstName: true, lastName: true, avatarUrl: true } },
     },
   },
-  // NOTE: `properties` is NOT counted here — SellerProfile no longer has a
-  // properties relation. The count depends on sellerType (own user_id vs
+  // NOTE: `listings` is NOT counted here — SellerProfile no longer has a
+  // listings relation. The count depends on sellerType (own user_id vs
   // the organization's id), so it is computed separately.
   _count: {
     select: { followers: true, faqs: true, blogPosts: true, ratings: true },
@@ -539,12 +539,12 @@ const publicSellerCardSelect = {
   _count: { select: { followers: true } },
 } satisfies Prisma.SellerProfileSelect;
 
-const countPropertiesForSeller = async (seller: {
+const countListingsForSeller = async (seller: {
   sellerType: SellerType;
   userId: string | null;
   organizationId: string | null;
 }) =>
-  prisma.property.count({
+  prisma.listing.count({
     where: {
       ...(seller.sellerType === SellerType.ORGANIZATION
         ? seller.organizationId
@@ -632,7 +632,7 @@ const listPublicSellers = async (query: ListPublicSellersQueryInput) => {
             : user?.person?.avatarUrl ?? seller.logoUrl,
         averageRating,
         ratingCount: ratings.length,
-        propertiesCount: await countPropertiesForSeller(seller),
+        listingsCount: await countListingsForSeller(seller),
         followersCount: _count.followers,
       };
     })
@@ -735,7 +735,7 @@ const getPublicProfile = async (slug: string) => {
   // Public listing count. An org's profile advertises the whole company
   // portfolio, not one member's listings, so the count is resolved from
   // whichever side owns the profile.
-  const propertiesCount = await prisma.property.count({
+  const listingsCount = await prisma.listing.count({
     where: {
       ...(seller.sellerType === SellerType.ORGANIZATION
         ? seller.organizationId
@@ -756,7 +756,7 @@ const getPublicProfile = async (slug: string) => {
     contactEmail: seller.showContactToBuyers ? contactEmail : null,
     averageRating,
     ratingCount: ratings.length,
-    _count: { ...seller._count, properties: propertiesCount },
+    _count: { ...seller._count, listings: listingsCount },
   });
 };
 

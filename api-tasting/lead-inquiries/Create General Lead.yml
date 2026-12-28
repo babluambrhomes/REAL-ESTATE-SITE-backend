@@ -13,12 +13,12 @@ http:
     type: json
     data: |-
       {
-          "propertyId":  "{{propertyId}}",
+          "listingId":  "{{listingId}}",
           "source":  "ENQUIRY_FORM",
           "name":  "Amit Patel",
           "email":  "amit.patel@example.com",
           "phone":  "9812345678",
-          "message":  "I am interested in this property. Please call me."
+          "message":  "I am interested in this listing. Please call me."
       }
   auth: none
 

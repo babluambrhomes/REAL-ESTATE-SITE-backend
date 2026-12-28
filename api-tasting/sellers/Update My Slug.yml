@@ -13,7 +13,7 @@ http:
     type: json
     data: |-
       {
-          "slug":  "rahul-sharma-properties"
+          "slug":  "__ORG_SLUG_LISTINGS__"
       }
   auth: none
 

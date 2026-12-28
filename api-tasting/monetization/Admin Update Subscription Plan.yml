@@ -16,9 +16,9 @@ http:
         "name": "Demo Monthly Updated",
         "price": 599,
         "limits": {
-          "propertyListings": 12,
           "activeListings": 12,
-          "leadsPerProperty": 20,
+          "activeListings": 12,
+          "leadsPerListing": 20,
           "teamMembers": 1
         },
         "features": ["dedicated_support", "virtual_tour"],

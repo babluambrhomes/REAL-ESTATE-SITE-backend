@@ -14,8 +14,8 @@ http:
     data: |-
       {
         "permissions": [
-          "property:read",
-          "property:verify",
+          "listing:read",
+          "listing:verify",
           "user:read",
           "organization:read"
         ]

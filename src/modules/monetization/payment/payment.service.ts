@@ -1,4 +1,4 @@
-﻿import prisma from "../../../config/prisma";
+import prisma from "../../../config/prisma";
 import { ApiError } from "../../../utils";
 import { buildPagination, getPaginationParams, isUniqueViolation } from "../../../helpers";
 import { resolveOwner, assertTargetMatchesOwner, computePeriodEnd, ownerWhere } from "../monetization.helper";
@@ -98,11 +98,11 @@ export const createOrderForOwner = async (req: AuthRequest, owner: OwnerContext,
   if (!option || !option.isActive || !option.addOn.isActive) throw new ApiError(404, "Add-on option not found or inactive");
   assertTargetMatchesOwner(option.addOn.applicableTo, owner);
   const targetType = (option.addOn.config as any)?.targetType;
-  if (targetType === "PROPERTY") {
-    if (!body.targetEntityId) throw new ApiError(400, "targetEntityId (property) is required for this add-on");
+  if (targetType === "LISTING") {
+    if (!body.targetEntityId) throw new ApiError(400, "targetEntityId (listing) is required for this add-on");
     const propWhere = owner.kind === "INDIVIDUAL" ? { id: body.targetEntityId, userId: req.user!.id, organizationId: null } : { id: body.targetEntityId, organizationId: owner.organizationId };
-    const property = await prisma.property.findFirst({ where: propWhere as any, select: { id: true } });
-    if (!property) throw new ApiError(404, "Target property not found for this owner");
+    const listing = await prisma.listing.findFirst({ where: propWhere as any, select: { id: true } });
+    if (!listing) throw new ApiError(404, "Target listing not found for this owner");
   }
   if (idempotencyKey) {
     const existing = await findIdempotentPayment(owner, idempotencyKey);
@@ -111,7 +111,7 @@ export const createOrderForOwner = async (req: AuthRequest, owner: OwnerContext,
   const pending = await prisma.payment.findFirst({
     where: {
       ...ownerScope(owner), purpose: PaymentPurpose.ADD_ON, addOnOptionId: option.id, status: PaymentStatus.PENDING,
-      ...((option.addOn.config as any)?.targetType === "PROPERTY" ? { metadata: { path: ["targetEntityId"], equals: body.targetEntityId ?? null } } : {}),
+      ...((option.addOn.config as any)?.targetType === "LISTING" ? { metadata: { path: ["targetEntityId"], equals: body.targetEntityId ?? null } } : {}),
     } as any,
     select: paymentSelect,
   });

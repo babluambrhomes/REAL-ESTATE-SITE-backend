@@ -11,7 +11,7 @@ http:
       value: Bearer {{accessToken}}
   body:
     type: json
-    data: '{ "roleName":"Agent", "permissions":["property:read","lead:read"] }'
+    data: '{ "roleName":"Agent", "permissions":["listing:read","lead:read"] }'
 
 settings:
   encodeUrl: true

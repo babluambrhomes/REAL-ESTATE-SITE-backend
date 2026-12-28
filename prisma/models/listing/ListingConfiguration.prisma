@@ -19,7 +19,7 @@ model ListingConfiguration {
   variantName String @map("variant_name")
   variantCode String @unique @map("variant_code")
 
-  detailsType      ListingType?      @map("details_type")
+  
   transactionTypes TransactionType[] @default([]) @map("transaction_types")
 
   displayOrder Int @default(0) @map("display_order")
@@ -42,6 +42,5 @@ model ListingConfiguration {
 
   @@unique([listingId, variantName])
   @@index([listingId])
-  @@index([detailsType])
   @@map("listing_configurations")
 }

@@ -13,7 +13,7 @@ http:
     type: json
     data: |-
       {
-          "name":  "Property Consultancy",
+          "name":  "Listing Consultancy",
           "description":  "Updated description",
           "isActive":  true
       }

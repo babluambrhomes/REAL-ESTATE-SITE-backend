@@ -13,12 +13,12 @@ http:
     type: json
     data: |-
       {
-        "roleName": "Senior Property Manager",
-        "description": "Can manage organization properties, leads and reports",
+        "roleName": "Senior Listing Manager",
+        "description": "Can manage organization listings, leads and reports",
         "permissions": [
-          "property:read",
-          "property:create",
-          "property:update",
+          "listing:read",
+          "listing:create",
+          "listing:update",
           "lead:read",
           "lead:update",
           "report:read"

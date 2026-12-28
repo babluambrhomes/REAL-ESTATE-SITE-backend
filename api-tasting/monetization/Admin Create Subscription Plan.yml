@@ -21,9 +21,9 @@ http:
         "price": 499,
         "currency": "INR",
         "limits": {
-          "propertyListings": 10,
           "activeListings": 10,
-          "leadsPerProperty": 15,
+          "activeListings": 10,
+          "leadsPerListing": 15,
           "teamMembers": 1
         },
         "features": ["dedicated_support"],

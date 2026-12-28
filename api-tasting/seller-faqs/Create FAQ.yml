@@ -16,7 +16,7 @@ http:
     data: |-
       {
           "question":  "Do you charge brokerage?",
-          "answer":  "Yes, 1 percent of the property value.",
+          "answer":  "Yes, 1 percent of the listing value.",
           "displayOrder":  1,
           "isActive":  true
       }

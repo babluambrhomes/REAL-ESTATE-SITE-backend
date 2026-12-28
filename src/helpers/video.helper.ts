@@ -16,8 +16,7 @@ export const videoPublicSelect = {
   duration: true,
   error: true,
   readyAt: true,
-  propertyId: true,
-  variantId: true,
+  listingId: true,
   sellerId: true,
   organizationId: true,
   createdAt: true,
@@ -60,7 +59,7 @@ export const readyVideoRelationSelect = {
 
 /**
  * Adds the derived Mux playback URL to attached videos. Handles both the
- * entity-level relation and variant-level relations in one place so property,
+ * entity-level relation and variant-level relations in one place so listing,
  * seller and organization responses stay consistent.
  */
 export const withVideoUrls = <T extends Record<string, any>>(entity: T): T => {
@@ -134,16 +133,16 @@ const deleteVideosWhere = async (where: Prisma.VideoWhereInput): Promise<void> =
 /**
  * Deletes every Mux video attached to an entity and its variants.
  *
- * PROPERTY intentionally filters only by propertyId: variant videos also
- * carry propertyId, so they are covered by the same query.
+ * LISTING intentionally filters only by listingId: variant videos also
+ * carry listingId, so they are covered by the same query.
  */
 export const deleteVideosForEntity = async (
   entityType: VideoEntityType,
   entityId: string
 ): Promise<void> => {
   const where: Prisma.VideoWhereInput =
-    entityType === VideoEntityType.PROPERTY
-      ? { propertyId: entityId }
+    entityType === VideoEntityType.LISTING
+      ? { listingId: entityId }
       : entityType === VideoEntityType.SELLER
         ? { sellerId: entityId }
         : { organizationId: entityId };
@@ -152,7 +151,5 @@ export const deleteVideosForEntity = async (
 };
 
 export const deleteVideosForVariant = async (
-  variantId: string
-): Promise<void> => {
-  await deleteVideosWhere({ variantId });
-};
+  _variantId: string
+): Promise<void> => {};

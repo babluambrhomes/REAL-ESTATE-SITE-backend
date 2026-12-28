@@ -23,7 +23,7 @@ model User {
   sellerProfile        SellerProfile?
   createdOrganizations Organization[]
 
-  // Properties is user ne create ki (userId = creator).
+  // Listings is user ne create ki (userId = creator).
   // NOTE: pehle Listing.sellerId mandatory SellerProfile se linked tha,
   // ab ownership userId + organizationId se decide hoti hai.
   //

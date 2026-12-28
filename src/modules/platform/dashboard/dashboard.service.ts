@@ -18,8 +18,8 @@ const getSummary = async (user: AuthUser) => {
     organizationsTotal,
     activeOrganizations,
     individualSellers,
-    propertiesTotal,
-    publishedProperties,
+    listingsTotal,
+    publishedListings,
     usersTotal,
     activePlatformMembers,
     pendingPlatformInvitations,
@@ -29,8 +29,8 @@ const getSummary = async (user: AuthUser) => {
     prisma.organization.count(),
     prisma.organization.count({ where: { status: OrganizationStatus.ACTIVE } }),
     prisma.sellerProfile.count({ where: { sellerType: SellerType.INDIVIDUAL } }),
-    prisma.property.count(),
-    prisma.property.count({ where: { listingStatus: ListingStatus.PUBLISHED } }),
+    prisma.listing.count(),
+    prisma.listing.count({ where: { listingStatus: ListingStatus.PUBLISHED } }),
     prisma.user.count(),
     prisma.member.count({
       where: {
@@ -75,9 +75,9 @@ const getSummary = async (user: AuthUser) => {
       sellers: {
         individual: individualSellers,
       },
-      properties: {
-        total: propertiesTotal,
-        published: publishedProperties,
+      listings: {
+        total: listingsTotal,
+        published: publishedListings,
       },
       users: {
         total: usersTotal,

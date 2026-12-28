@@ -15,8 +15,8 @@ http:
       {
         "email": "employee@realestate.com",
         "permissions": [
-          "property:read",
-          "property:verify",
+          "listing:read",
+          "listing:verify",
           "user:read",
           "organization:read"
         ],

@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{base_url}}api/v1/videos/entity/PROPERTY/{{propertyId}}?page=1&limit=10"
+  url: "{{base_url}}api/v1/videos/entity/LISTING/{{listingId}}?page=1&limit=10"
   auth: none
 
 settings:

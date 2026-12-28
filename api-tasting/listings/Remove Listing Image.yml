@@ -1,0 +1,26 @@
+info:
+  name: Remove Listing Image
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: "{{base_url}}api/v1/listings/{{listingId}}/images"
+  headers:
+    - name: Authorization
+      value: Bearer {{accessToken}}
+    - name: x-organization-id
+      value: "{{organizationId}}"
+  body:
+    type: json
+    data: |-
+      {
+          "url":  "https://example.com/listing-2.jpg"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

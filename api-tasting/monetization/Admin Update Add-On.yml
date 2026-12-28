@@ -13,7 +13,7 @@ http:
     type: json
     data: |-
       {
-        "name": "Extra Property Listings Demo Updated",
+        "name": "Extra Listings Demo Updated",
         "description": "Updated demo quota add-on",
         "isActive": true
       }

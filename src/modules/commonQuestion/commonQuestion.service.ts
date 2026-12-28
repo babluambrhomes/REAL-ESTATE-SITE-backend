@@ -33,7 +33,7 @@ const commonQuestionDetailSelect = {
   sellerId: true,
   organizationId: true,
   platformId: true,
-  propertyId: true,
+  listingId: true,
   question: true,
   answer: true,
   status: true,
@@ -74,8 +74,8 @@ const commonQuestionDetailSelect = {
   platform: {
     select: { id: true, name: true },
   },
-  property: {
-    select: { id: true, title: true, slug: true, propertyCode: true, city: true },
+  listing: {
+    select: { id: true, title: true, slug: true, listingCode: true, city: true },
   },
   answeredByUser: {
     select: {
@@ -100,7 +100,7 @@ const personName = (
 ): string | null =>
   [person?.firstName, person?.lastName].filter(Boolean).join(" ") || null;
 
-// Buyer/seller/platform/property ko clean shape me deta hai (jaisa SiteVisit karta hai)
+// Buyer/seller/platform/listing ko clean shape me deta hai (jaisa SiteVisit karta hai)
 const mapCommonQuestion = (row: CommonQuestionRow) => {
   const s = row.seller;
   const org = row.organization;
@@ -141,13 +141,13 @@ const mapCommonQuestion = (row: CommonQuestionRow) => {
       }
     : null;
 
-  const property = row.property
+  const listing = row.listing
     ? {
-        id: row.property.id,
-        title: row.property.title,
-        slug: row.property.slug,
-        propertyCode: row.property.propertyCode,
-        city: row.property.city,
+        id: row.listing.id,
+        title: row.listing.title,
+        slug: row.listing.slug,
+        listingCode: row.listing.listingCode,
+        city: row.listing.city,
       }
     : null;
 
@@ -168,7 +168,7 @@ const mapCommonQuestion = (row: CommonQuestionRow) => {
     seller,
     organization: org,
     user: buyer,
-    property,
+    listing: listing,
     platform,
     answeredBy,
   };
@@ -215,26 +215,26 @@ const createBuyerQuestion = async (
     throw new ApiError(400, "Organization does not match this seller");
   }
 
-  // Property bheji hai to verify — wo usi selling entity ki honi chahiye.
-  // Property ab SellerProfile se linked nahi hai, ownership user + org se
+  // Listing bheji hai to verify — wo usi selling entity ki honi chahiye.
+  // Listing ab SellerProfile se linked nahi hai, ownership user + org se
   // decide hoti hai, isliye yahi se resolve karna padta hai.
-  if (data.propertyId) {
-    const property = await prisma.property.findFirst({
-      where: { id: data.propertyId, ...NOT_DELETED },
+  if (data.listingId) {
+    const listing = await prisma.listing.findFirst({
+      where: { id: data.listingId, ...NOT_DELETED },
       select: { id: true, userId: true, organizationId: true },
     });
 
-    if (!property) {
-      throw new ApiError(404, "Property not found");
+    if (!listing) {
+      throw new ApiError(404, "Listing not found");
     }
 
     const matches =
       seller.sellerType === "ORGANIZATION"
-        ? property.organizationId === seller.organizationId
-        : property.userId === seller.userId && property.organizationId === null;
+        ? listing.organizationId === seller.organizationId
+        : listing.userId === seller.userId && listing.organizationId === null;
 
     if (!matches) {
-      throw new ApiError(400, "Property does not belong to this seller");
+      throw new ApiError(400, "Listing does not belong to this seller");
     }
   }
 
@@ -246,7 +246,7 @@ const createBuyerQuestion = async (
       userId,
       sellerId: seller.id,
       organizationId: seller.organizationId ?? null,
-      propertyId: data.propertyId,
+      listingId: data.listingId,
       question: data.question,
     },
     select: commonQuestionDetailSelect,
@@ -349,7 +349,7 @@ const deleteMyQuestion = async (userId: string, id: string) => {
 
 // --- Seller side: buyer → seller inbox ---
 
-// Seller ko aaye sawaal (inbox) — status/property filter + pagination
+// Seller ko aaye sawaal (inbox) — status/listing filter + pagination
 const listSellerQuestions = async (
   sellerId: string,
   query: ListCommonQuestionsQueryInput
@@ -360,7 +360,7 @@ const listSellerQuestions = async (
     sellerId,
     type: { in: BUYER_SELLER_TYPES },
     ...(query.status ? { status: query.status } : {}),
-    ...(query.propertyId ? { propertyId: query.propertyId } : {}),
+    ...(query.listingId ? { listingId: query.listingId } : {}),
   };
 
   const [questions, total] = await Promise.all([

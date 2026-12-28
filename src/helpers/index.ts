@@ -54,9 +54,9 @@ export {
 
 export {
   NOT_DELETED,
-  ownedPropertyWhere,
-  ownedPropertyWhereWith,
-  ownedPropertyRelation,
+  ownedListingWhere,
+  ownedListingWhereWith,
+  ownedListingRelation,
   requireSellerContext,
   assertRequestedOrgMatchesContext,
   sellerIdentitySelect,

@@ -28,7 +28,7 @@ export interface CityFacet {
   count: number;
 }
 
-export interface PropertyTypeFacet {
+export interface ListingTypeFacet {
   type: string;
   count: number;
 }
@@ -61,7 +61,7 @@ export interface SuggestionsScope {
 export interface SuggestionsFacets {
   cities: CityFacet[];
   priceRanges: PriceRangeFacet[];
-  propertyTypes: PropertyTypeFacet[];
+  listingTypes: ListingTypeFacet[];
   bhkOptions: BhkFacet[];
   scope: SuggestionsScope;
 }

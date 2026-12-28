@@ -44,8 +44,8 @@ const SCOPE_KEY_SETS: Record<PermissionScope, Set<string>> = {
 };
 
 /**
- * A permission key such as "property:update" is ambiguous on its own —
- * "property:read" exists in both scopes. Requiring the scope at every call
+ * A permission key such as "listing:update" is ambiguous on its own —
+ * "listing:read" exists in both scopes. Requiring the scope at every call
  * site removes the ambiguity instead of leaving it to a comment.
  */
 const permissionCode = (resource: string, action: string): string =>
@@ -143,7 +143,7 @@ const loadScopedMemberships = async (
  * Guards a route behind one or more permissions in a declared scope.
  *
  *   checkPermission(PermissionScope.PLATFORM, "organization:verify")
- *   checkPermission(PermissionScope.ORGANIZATION, "property:update", "property:delete")
+ *   checkPermission(PermissionScope.ORGANIZATION, "listing:update", "listing:delete")
  *
  * Keys are OR-ed: holding any one of them passes.
  *
@@ -285,7 +285,7 @@ const checkPermission =
 /**
  * Convenience alias with a readable call site.
  *
- *   requirePermission("ORGANIZATION", "property:update")
+ *   requirePermission("ORGANIZATION", "listing:update")
  *
  * Not needed for correctness — checkPermission takes the same arguments —
  * but it is what the route files read best against.

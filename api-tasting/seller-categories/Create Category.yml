@@ -15,7 +15,7 @@ http:
       {
           "name":  "Real Estate Agency",
           "slug":  "real-estate-agency",
-          "description":  "Residential and commercial property consultants",
+          "description":  "Residential and commercial listing consultants",
           "imageUrl":  "https://example.com/category.jpg",
           "isActive":  true
       }

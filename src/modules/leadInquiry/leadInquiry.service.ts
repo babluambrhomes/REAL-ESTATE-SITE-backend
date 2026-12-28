@@ -49,7 +49,7 @@ const leadInquiryDetailSelect = {
   userId: true,
   sellerId: true,
   organizationId: true,
-  propertyId: true,
+  listingId: true,
   assignedToMemberId: true,
   name: true,
   email: true,
@@ -99,8 +99,8 @@ const leadInquiryDetailSelect = {
   organization: {
     select: { id: true, name: true },
   },
-  property: {
-    select: { id: true, title: true, slug: true, propertyCode: true, city: true },
+  listing: {
+    select: { id: true, title: true, slug: true, listingCode: true, city: true },
   },
   assignedToMember: {
     select: {
@@ -174,7 +174,7 @@ const buildWhere = (
   if (query.type) where.type = query.type;
   if (query.status) where.status = query.status;
   if (query.source) where.source = query.source;
-  if (query.propertyId) where.propertyId = query.propertyId;
+  if (query.listingId) where.listingId = query.listingId;
   if (query.assignedToMemberId) where.assignedToMemberId = query.assignedToMemberId;
 
   const startTime: Prisma.DateTimeNullableFilter = {};
@@ -270,11 +270,11 @@ const resolveBuyer = async (
 const resolveTargets = async (data: {
   sellerId?: string;
   organizationId?: string;
-  propertyId?: string;
+  listingId?: string;
 }): Promise<{ sellerId: string | null; organizationId: string | null }> => {
-  if (data.propertyId) {
-    const property = await prisma.property.findUnique({
-      where: { id: data.propertyId },
+  if (data.listingId) {
+    const listing = await prisma.listing.findUnique({
+      where: { id: data.listingId },
       select: {
         organizationId: true,
         organization: { select: { sellerProfile: { select: { id: true } } } },
@@ -282,20 +282,20 @@ const resolveTargets = async (data: {
       },
     });
 
-    if (!property) {
-      throw new ApiError(404, "Property not found");
+    if (!listing) {
+      throw new ApiError(404, "Listing not found");
     }
 
-    const derivedOrganizationId = property.organizationId ?? null;
+    const derivedOrganizationId = listing.organizationId ?? null;
     const derivedSellerId = derivedOrganizationId
-      ? (property.organization?.sellerProfile?.id ?? null)
-      : (property.user?.sellerProfile?.id ?? null);
+      ? (listing.organization?.sellerProfile?.id ?? null)
+      : (listing.user?.sellerProfile?.id ?? null);
 
     if (data.organizationId && data.organizationId !== derivedOrganizationId) {
-      throw new ApiError(400, "organizationId does not match the property");
+      throw new ApiError(400, "organizationId does not match the listing");
     }
     if (data.sellerId && derivedSellerId && data.sellerId !== derivedSellerId) {
-      throw new ApiError(400, "sellerId does not match the property");
+      throw new ApiError(400, "sellerId does not match the listing");
     }
 
     return {
@@ -361,7 +361,7 @@ const createGeneralLead = async (userId: string, data: CreateGeneralLeadInput) =
         userId,
         sellerId: targets.sellerId,
         organizationId: targets.organizationId,
-        propertyId: data.propertyId ?? null,
+        listingId: data.listingId ?? null,
         name: buyer.name,
         email: buyer.email,
         phone: buyer.phone,
@@ -440,7 +440,7 @@ const createSiteVisit = async (userId: string, data: CreateSiteVisitInput) => {
         userId,
         sellerId: targets.sellerId,
         organizationId: targets.organizationId,
-        propertyId: data.propertyId ?? null,
+        listingId: data.listingId ?? null,
         name: buyer.name,
         email: buyer.email,
         phone: buyer.phone,

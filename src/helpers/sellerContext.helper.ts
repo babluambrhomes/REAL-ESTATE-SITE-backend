@@ -13,7 +13,7 @@ import {
  * Which organization is the request acting through?
  *
  * Resolution order (first hit wins):
- *   1. :orgId route param        — e.g. /orgs/:orgId/properties
+ *   1. :orgId route param        — e.g. /orgs/:orgId/listings
  *   2. x-organization-id header   — for endpoints without an org in the path
  *   3. body.organizationId       — on create
  *   4. query.organizationId      — on list
@@ -169,7 +169,7 @@ export const resolveIndividualContext = async (userId: string): Promise<SellerCo
  *   3. Their single org membership
  *
  * Step 2 before step 3 is deliberate. When someone has both, "create a
- * property" without naming an org means their own listing — the more
+ * listing" without naming an org means their own listing — the more
  * specific, less destructive interpretation. Naming the org opts into
  * step 1 explicitly, so there is never a silent switch into company data.
  */

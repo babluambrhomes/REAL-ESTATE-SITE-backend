@@ -23,8 +23,8 @@ export const createBuyerSellerQuestionSchema = z
     // INDIVIDUAL ya org ki shared SellerProfile — organizationId bhi bheja ja sakta hai
     sellerId: z.string().uuid("Invalid seller").optional(),
     organizationId: z.string().uuid("Invalid organization").optional(),
-    // Property page se poocha ho to set hoga — seller profile se poochne par optional
-    propertyId: z.string().uuid("Invalid property").optional(),
+    // Listing page se poocha ho to set hoga — seller profile se poochne par optional
+    listingId: z.string().uuid("Invalid listing").optional(),
     question: questionText,
   })
   .refine((data) => Boolean(data.sellerId || data.organizationId), {
@@ -58,7 +58,7 @@ export const listCommonQuestionsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
   status: z.enum(commonQuestionStatuses).optional(),
-  propertyId: z.string().uuid("Invalid property").optional(),
+  listingId: z.string().uuid("Invalid listing").optional(),
 });
 
 export const commonQuestionIdParamsSchema = z.object({

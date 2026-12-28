@@ -1,9 +1,9 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 export const createAddOnSubscriptionSchema = z.object({
   addOnOptionId: z.string().uuid(),
   organizationId: z.string().uuid().optional(),
-  targetEntityId: z.string().uuid().optional().nullable(), // property id for boost
+  targetEntityId: z.string().uuid().optional().nullable(), // listing id for boost
   idempotencyKey: z.string().trim().max(120).optional(),
 });
 

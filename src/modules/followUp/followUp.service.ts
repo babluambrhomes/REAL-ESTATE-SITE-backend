@@ -45,7 +45,7 @@ const followUpDetailSelect = {
       name: true,
       email: true,
       phone: true,
-      propertyId: true,
+      listingId: true,
       startTime: true,
     },
   },

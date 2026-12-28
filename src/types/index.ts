@@ -73,7 +73,7 @@ export interface AuthUser {
  *     sellerId       = Monit's INDIVIDUAL seller profile
  *     organizationId = null
  *
- *   Amit, an AGENT at Sharma Realty, creating a property for the company:
+ *   Amit, an AGENT at Sharma Realty, creating a listing for the company:
  *     userId         = Amit
  *     sellerId       = Sharma Realty's ORGANIZATION seller profile (shared)
  *     organizationId = Sharma Realty
@@ -88,7 +88,7 @@ export interface SellerContext {
    *
    * NOT the acting user's id. For org members this is the org's shared
    * profile. Leads, site visits and buyer questions are addressed to this
-   * profile, which is why they keep a `sellerId` even though properties
+   * profile, which is why they keep a `sellerId` even though listings
    * no longer do.
    */
   sellerId: string;
@@ -101,8 +101,8 @@ export interface SellerContext {
 
   /**
    * Set when acting through an organization, null when acting as an
-   * individual seller. This is the discriminator for property ownership:
-   * a property belongs to a user, an organization, or both.
+   * individual seller. This is the discriminator for listing ownership:
+   * a listing belongs to a user, an organization, or both.
    */
   organizationId: string | null;
 

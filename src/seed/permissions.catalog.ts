@@ -65,18 +65,18 @@ const PLATFORM_PERMISSIONS: PermissionDef[] = [
   permission("PLATFORM", "organization", "restore", "Restore Organizations", "Restore organizations"),
   permission("PLATFORM", "organization", "export", "Export Organizations", "Export organization data"),
 
-  // Properties
-  permission("PLATFORM", "property", "read", "View All Properties", "View all listings including drafts"),
-  permission("PLATFORM", "property", "create", "Create Properties", "Create property listings"),
-  permission("PLATFORM", "property", "update", "Edit Any Property", "Edit any property"),
-  permission("PLATFORM", "property", "verify", "Verify Properties", "Approve property listings"),
-  permission("PLATFORM", "property", "reject", "Reject Properties", "Reject property listings"),
-  permission("PLATFORM", "property", "publish", "Publish Properties", "Publish property listings"),
-  permission("PLATFORM", "property", "unpublish", "Unpublish Properties", "Unpublish property listings"),
-  permission("PLATFORM", "property", "feature", "Feature Properties", "Feature property listings"),
-  permission("PLATFORM", "property", "delete", "Delete Properties", "Soft delete properties"),
-  permission("PLATFORM", "property", "restore", "Restore Properties", "Restore deleted properties"),
-  permission("PLATFORM", "property", "export", "Export Properties", "Export property data"),
+  // Listings
+  permission("PLATFORM", "listing", "read", "View All Listings", "View all listings including drafts"),
+  permission("PLATFORM", "listing", "create", "Create Listings", "Create listings"),
+  permission("PLATFORM", "listing", "update", "Edit Any Listing", "Edit any listing"),
+  permission("PLATFORM", "listing", "verify", "Verify Listings", "Approve listings"),
+  permission("PLATFORM", "listing", "reject", "Reject Listings", "Reject listings"),
+  permission("PLATFORM", "listing", "publish", "Publish Listings", "Publish listings"),
+  permission("PLATFORM", "listing", "unpublish", "Unpublish Listings", "Unpublish listings"),
+  permission("PLATFORM", "listing", "feature", "Feature Listings", "Feature listings"),
+  permission("PLATFORM", "listing", "delete", "Delete Listings", "Soft delete listings"),
+  permission("PLATFORM", "listing", "restore", "Restore Listings", "Restore deleted listings"),
+  permission("PLATFORM", "listing", "export", "Export Listings", "Export listing data"),
 
   // Leads
   permission("PLATFORM", "lead", "read", "View All Leads", "View leads across all sellers"),
@@ -191,27 +191,27 @@ const getSellerPermissions = (
   permission(scope, "dashboard", "read", "View Dashboard", "View seller dashboard"),
   permission(scope, "dashboard", "analytics", "View Analytics", "View seller analytics"),
 
-  // Properties
-  permission(scope, "property", "create", "Create Properties", "Create new property listings"),
-  permission(scope, "property", "read", "View Properties", "View own properties"),
-  permission(scope, "property", "update", "Edit Properties", "Edit property details"),
-  permission(scope, "property", "delete", "Delete Properties", "Soft delete properties"),
-  permission(scope, "property", "publish", "Publish Properties", "Publish property listings"),
-  permission(scope, "property", "unpublish", "Unpublish Properties", "Unpublish property listings"),
-  permission(scope, "property", "restore", "Restore Properties", "Restore deleted properties"),
-  permission(scope, "property", "feature", "Feature Properties", "Request or manage featured listings"),
-  permission(scope, "property", "export", "Export Properties", "Export property data"),
+  // Listings
+  permission(scope, "listing", "create", "Create Listings", "Create new listings"),
+  permission(scope, "listing", "read", "View Listings", "View own listings"),
+  permission(scope, "listing", "update", "Edit Listings", "Edit listing details"),
+  permission(scope, "listing", "delete", "Delete Listings", "Soft delete listings"),
+  permission(scope, "listing", "publish", "Publish Listings", "Publish listings"),
+  permission(scope, "listing", "unpublish", "Unpublish Listings", "Unpublish listings"),
+  permission(scope, "listing", "restore", "Restore Listings", "Restore deleted listings"),
+  permission(scope, "listing", "feature", "Feature Listings", "Request or manage featured listings"),
+  permission(scope, "listing", "export", "Export Listings", "Export listing data"),
 
   // Leads
   permission(scope, "lead", "create", "Create Leads", "Create new leads"),
-  permission(scope, "lead", "read", "View Leads", "View leads received on own properties"),
+  permission(scope, "lead", "read", "View Leads", "View leads received on own listings"),
   permission(scope, "lead", "update", "Update Leads", "Update lead details and status"),
   permission(scope, "lead", "delete", "Delete Leads", "Soft delete leads"),
   permission(scope, "lead", "export", "Export Leads", "Export lead data"),
 
   // Site Visits
   permission(scope, "siteVisit", "create", "Create Site Visits", "Schedule site visits"),
-  permission(scope, "siteVisit", "read", "View Site Visits", "View property site visits"),
+  permission(scope, "siteVisit", "read", "View Site Visits", "View listing site visits"),
   permission(scope, "siteVisit", "update", "Update Site Visits", "Update site visit status"),
   permission(scope, "siteVisit", "delete", "Delete Site Visits", "Delete site visits"),
   permission(scope, "siteVisit", "export", "Export Site Visits", "Export site visit data"),
@@ -227,10 +227,10 @@ const getSellerPermissions = (
   permission(scope, "sellerProfile", "publish", "Publish Seller Profile", "Publish seller profile"),
 
   // Media and videos
-  permission(scope, "media", "upload", "Upload Media", "Upload property images and documents"),
+  permission(scope, "media", "upload", "Upload Media", "Upload listing images and documents"),
   permission(scope, "media", "read", "View Media", "View uploaded media"),
   permission(scope, "media", "delete", "Delete Media", "Delete own uploaded media"),
-  permission(scope, "video", "upload", "Upload Videos", "Upload property videos"),
+  permission(scope, "video", "upload", "Upload Videos", "Upload listing videos"),
   permission(scope, "video", "read", "View Videos", "View uploaded videos"),
   permission(scope, "video", "delete", "Delete Videos", "Delete own videos"),
 
@@ -246,7 +246,7 @@ const getSellerPermissions = (
   permission(scope, "review", "reply", "Reply to Reviews", "Reply to customer reviews"),
 
   // Reports
-  permission(scope, "report", "read", "View Reports", "View property and lead reports"),
+  permission(scope, "report", "read", "View Reports", "View listing and lead reports"),
   permission(scope, "report", "export", "Export Reports", "Export seller reports"),
 
   // Notifications
@@ -383,7 +383,7 @@ export const OWNER_ONLY_PLATFORM_PERMISSION_KEYS = new Set([
 
 export const SYSTEM_ORG_ROLES = {
   "Organization Owner": {
-    description: "Full control of the organization, including properties, team, roles, permissions and billing",
+    description: "Full control of the organization, including listings, team, roles, permissions and billing",
     permissions: ORGANIZATION_PERMISSIONS,
   },
 } as const;

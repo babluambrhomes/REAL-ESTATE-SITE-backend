@@ -13,10 +13,10 @@ http:
     type: json
     data: |-
       {
-          "name":  "property-tour.mp4",
+          "name":  "listing-tour.mp4",
           "size":  10485760,
           "length":  30,
-          "propertyId":  "{{propertyId}}"
+          "listingId":  "{{listingId}}"
       }
   auth: none
 

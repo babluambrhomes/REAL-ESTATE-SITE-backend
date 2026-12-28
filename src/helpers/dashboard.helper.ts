@@ -7,7 +7,7 @@ import {
   VerificationStatus,
 } from "../generated/prisma/enums";
 import type { Prisma } from "../generated/prisma/client";
-import { ownedPropertyWhere } from "./ownership.helper";
+import { ownedListingWhere } from "./ownership.helper";
 import { ApiError } from "../utils";
 import type { AuthUser, SellerContext } from "../types";
 
@@ -215,18 +215,18 @@ const buildDashboardSummary = async (ctx: SellerContext, user: AuthUser) => {
     throw new ApiError(404, "Seller profile not found");
   }
 
-  const propertyWhere = ownedPropertyWhere(ctx);
+  const listingWhere = ownedListingWhere(ctx);
   const leadScope = managedLeadScope(ctx);
   const documentsWhere = ctx.organizationId
     ? { organizationId: ctx.organizationId }
     : { sellerId: ctx.sellerId };
   const verificationStatus = ctx.organizationVerificationStatus ?? ctx.verificationStatus;
 
-  const [propertiesTotal, activeProperties, followersTotal, leadsTotal, newLeads, documents] =
+  const [listingsTotal, activeListings, followersTotal, leadsTotal, newLeads, documents] =
     await Promise.all([
-      prisma.property.count({ where: propertyWhere }),
-      prisma.property.count({
-        where: { ...propertyWhere, listingStatus: ListingStatus.PUBLISHED },
+      prisma.listing.count({ where: listingWhere }),
+      prisma.listing.count({
+        where: { ...listingWhere, listingStatus: ListingStatus.PUBLISHED },
       }),
       prisma.sellerFollow.count({ where: { sellerId: ctx.sellerId } }),
       prisma.leadInquiry.count({ where: leadScope }),
@@ -260,9 +260,9 @@ const buildDashboardSummary = async (ctx: SellerContext, user: AuthUser) => {
     },
     profile: buildProfileCompletion(ctx, seller, user),
     kyc: buildKycStatus(ctx, verificationStatus, documents),
-    properties: {
-      total: propertiesTotal,
-      active: activeProperties,
+    listings: {
+      total: listingsTotal,
+      active: activeListings,
     },
     followers: {
       total: followersTotal,

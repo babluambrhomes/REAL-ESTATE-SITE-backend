@@ -7,9 +7,8 @@ export type TargetAudience = "INDIVIDUAL" | "ORGANIZATION" | "ALL";
 export type AddOnCategory = "LISTING" | "LEADS" | "TEAM" | "BOOST";
 
 export interface SubscriptionPlanLimits {
-    propertyListings: number;
     activeListings: number;
-    leadsPerProperty: number;
+    leadsPerListing: number;
     teamMembers: number;
 }
 
@@ -85,7 +84,7 @@ export const SUBSCRIPTION_PLANS = {
             target: "INDIVIDUAL",
             monthlyPrice: 0,
             yearlyPrice: 0,
-            limits: { propertyListings: 2, activeListings: 2, leadsPerProperty: 5, teamMembers: 1 },
+            limits: { activeListings: 2, leadsPerListing: 5, teamMembers: 1 },
             features: [],
         },
         {
@@ -94,7 +93,7 @@ export const SUBSCRIPTION_PLANS = {
             target: "INDIVIDUAL",
             monthlyPrice: 499,
             yearlyPrice: 4990,
-            limits: { propertyListings: 10, activeListings: 10, leadsPerProperty: 15, teamMembers: 1 },
+            limits: { activeListings: 10, leadsPerListing: 15, teamMembers: 1 },
             features: ["dedicated_support"],
         },
         {
@@ -103,7 +102,7 @@ export const SUBSCRIPTION_PLANS = {
             target: "INDIVIDUAL",
             monthlyPrice: 999,
             yearlyPrice: 9990,
-            limits: { propertyListings: 30, activeListings: 30, leadsPerProperty: 30, teamMembers: 1 },
+            limits: { activeListings: 30, leadsPerListing: 30, teamMembers: 1 },
             features: ["virtual_tour", "dedicated_support"],
         },
         {
@@ -112,7 +111,7 @@ export const SUBSCRIPTION_PLANS = {
             target: "INDIVIDUAL",
             monthlyPrice: 1999,
             yearlyPrice: 19990,
-            limits: { propertyListings: 100, activeListings: 100, leadsPerProperty: 50, teamMembers: 1 },
+            limits: { activeListings: 100, leadsPerListing: 50, teamMembers: 1 },
             features: ["virtual_tour", "dedicated_support"],
         },
     ]),
@@ -124,7 +123,7 @@ export const SUBSCRIPTION_PLANS = {
             target: "ORGANIZATION",
             monthlyPrice: 0,
             yearlyPrice: 0,
-            limits: { propertyListings: 5, activeListings: 5, leadsPerProperty: 10, teamMembers: 2 },
+            limits: { activeListings: 5, leadsPerListing: 10, teamMembers: 2 },
             features: ["team_management", "role_management"],
         },
         {
@@ -133,7 +132,7 @@ export const SUBSCRIPTION_PLANS = {
             target: "ORGANIZATION",
             monthlyPrice: 1499,
             yearlyPrice: 14990,
-            limits: { propertyListings: 30, activeListings: 30, leadsPerProperty: 25, teamMembers: 5 },
+            limits: { activeListings: 30, leadsPerListing: 25, teamMembers: 5 },
             features: ["team_management", "role_management", "dedicated_support"],
         },
         {
@@ -142,7 +141,7 @@ export const SUBSCRIPTION_PLANS = {
             target: "ORGANIZATION",
             monthlyPrice: 2999,
             yearlyPrice: 29990,
-            limits: { propertyListings: 100, activeListings: 100, leadsPerProperty: 50, teamMembers: 15 },
+            limits: { activeListings: 100, leadsPerListing: 50, teamMembers: 15 },
             features: ["team_management", "role_management", "virtual_tour", "dedicated_support"],
         },
         {
@@ -151,7 +150,7 @@ export const SUBSCRIPTION_PLANS = {
             target: "ORGANIZATION",
             monthlyPrice: 5999,
             yearlyPrice: 59990,
-            limits: { propertyListings: 500, activeListings: 500, leadsPerProperty: 100, teamMembers: 50 },
+            limits: { activeListings: 500, leadsPerListing: 100, teamMembers: 50 },
             features: ["team_management", "role_management", "virtual_tour", "dedicated_support"],
         },
     ]),
@@ -164,8 +163,8 @@ export const SUBSCRIPTION_PLANS = {
 export const ADD_ON_PLANS: AddOnPlan[] = [
     // --- Quota Add-ons ---
     {
-        code: "EXTRA_PROPERTY",
-        name: "Extra Property Listings",
+        code: "EXTRA_LISTING",
+        name: "Extra Listings",
         category: "LISTING",
         applicableTo: ["INDIVIDUAL", "ORGANIZATION"],
         billingCycle: "ONE_TIME",
@@ -177,7 +176,7 @@ export const ADD_ON_PLANS: AddOnPlan[] = [
     },
     {
         code: "EXTRA_LEADS",
-        name: "Extra Leads Per Property",
+        name: "Extra Leads Per Listing",
         category: "LEADS",
         applicableTo: ["INDIVIDUAL", "ORGANIZATION"],
         billingCycle: "ONE_TIME",
@@ -203,8 +202,8 @@ export const ADD_ON_PLANS: AddOnPlan[] = [
 
     // --- Visibility Boost Add-ons ---
     {
-        code: "PROPERTY_BOOST",
-        name: "Property Visibility Boost",
+        code: "LISTING_BOOST",
+        name: "Listing Visibility Boost",
         category: "BOOST",
         applicableTo: ["INDIVIDUAL", "ORGANIZATION"],
         billingCycle: "ONE_TIME",

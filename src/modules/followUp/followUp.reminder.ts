@@ -35,7 +35,7 @@ const followUpReminderSelect = {
       name: true,
       phone: true,
       email: true,
-      propertyId: true,
+      listingId: true,
     },
   },
 } as const;
@@ -53,7 +53,7 @@ interface FollowUpReminderPayload {
   leadName: string;
   leadPhone: string;
   leadEmail: string | null;
-  propertyId: string | null;
+  listingId: string | null;
   type: string;
   status: string;
   followUpDate: string;
@@ -98,7 +98,7 @@ const buildPayload = (row: ReminderRow): FollowUpReminderPayload => ({
   leadName: row.leadInquiry.name,
   leadPhone: row.leadInquiry.phone,
   leadEmail: row.leadInquiry.email,
-  propertyId: row.leadInquiry.propertyId,
+  listingId: row.leadInquiry.listingId,
   type: row.type,
   status: row.status,
   followUpDate: row.followUpDate.toISOString(),

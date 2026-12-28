@@ -34,8 +34,7 @@ export const videoPresignSchema = z
       .positive("Video length must be greater than 0")
       .max(VIDEO_MAX_LENGTH_SECONDS, "Video must be 50 seconds or less"),
 
-    propertyId: z.string().uuid("Invalid property").optional(),
-    variantId: z.string().uuid("Invalid variant").optional(),
+    listingId: z.string().uuid("Invalid listing").optional(),
     sellerId: z.string().uuid("Invalid seller").optional(),
     organizationId: z.string().uuid("Invalid organization").optional(),
 
@@ -44,7 +43,7 @@ export const videoPresignSchema = z
   })
   .superRefine((data, ctx) => {
     const targets = [
-      data.propertyId,
+      data.listingId,
       data.sellerId,
       data.organizationId,
     ].filter(Boolean);
@@ -52,17 +51,9 @@ export const videoPresignSchema = z
     if (targets.length !== 1) {
       ctx.addIssue({
         code: "custom",
-        path: ["propertyId"],
+        path: ["listingId"],
         message:
-          "Exactly one of propertyId, sellerId or organizationId is required",
-      });
-    }
-
-    if (data.variantId && !data.propertyId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["variantId"],
-        message: "variantId can only be used together with propertyId",
+          "Exactly one of listingId, sellerId or organizationId is required",
       });
     }
   });

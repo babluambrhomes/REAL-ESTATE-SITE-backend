@@ -151,13 +151,13 @@ enum ListingType {
   APARTMENT
   HOUSE
   VILLA
-  BUILDER_FLOOR
-  PENTHOUSE
-  STUDIO
+  // BUILDER_FLOOR
+  // PENTHOUSE
+  // STUDIO
 
   PLOT
-  AGRICULTURAL_LAND
-  FARM_HOUSE
+  // AGRICULTURAL_LAND
+  // FARM_HOUSE
 
   COMMERCIAL_SHOP
   COMMERCIAL_OFFICE
@@ -165,7 +165,7 @@ enum ListingType {
   SHOWROOM
   WAREHOUSE
 
-  OTHER
+  // OTHER
 }
 
 // Transaction type - Sale ya Rent
@@ -414,7 +414,7 @@ enum VideoStatus {
 }
 
 enum VideoEntityType {
-  PROPERTY
+  LISTING
   SELLER
   ORGANIZATION
 }

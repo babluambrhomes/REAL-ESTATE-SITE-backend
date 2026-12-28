@@ -1,4 +1,4 @@
-﻿import prisma from "../../../config/prisma";
+import prisma from "../../../config/prisma";
 import { ApiError } from "../../../utils";
 import { getPaginationParams, buildPagination } from "../../../helpers";
 import type { Prisma } from "../../../generated/prisma/client";
@@ -43,13 +43,13 @@ export const subscribe = async (req: AuthRequest, body: any) => {
   assertTargetMatchesOwner(option.addOn.applicableTo, owner);
 
   const targetType = (option.addOn.config as any)?.targetType;
-  if (targetType === "PROPERTY") {
-    if (!body.targetEntityId) throw new ApiError(400, "targetEntityId (property) is required for this add-on");
+  if (targetType === "LISTING") {
+    if (!body.targetEntityId) throw new ApiError(400, "targetEntityId (listing) is required for this add-on");
     const propWhere = owner.kind === "INDIVIDUAL"
       ? { id: body.targetEntityId, userId: req.user!.id, organizationId: null }
       : { id: body.targetEntityId, organizationId: owner.organizationId };
-    const property = await prisma.property.findFirst({ where: propWhere as any, select: { id: true } });
-    if (!property) throw new ApiError(404, "Target property not found for this owner");
+    const listing = await prisma.listing.findFirst({ where: propWhere as any, select: { id: true } });
+    if (!listing) throw new ApiError(404, "Target listing not found for this owner");
   }
 
   const price = Number(option.price);

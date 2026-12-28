@@ -23,9 +23,6 @@ model ListingApartmentDetails {
   possessionDate     DateTime?           @map("possession_date") @db.Date
   inventoryCount     Int                 @default(0) @map("inventory_count")
 
-  images     Json? @default("[]") @db.JsonB
-  floorPlans Json? @default("[]") @map("floor_plans") @db.JsonB
-  tour360    Json? @default("[]") @map("tour_360") @db.JsonB
 
   bedrooms  Int?
   bathrooms Int?

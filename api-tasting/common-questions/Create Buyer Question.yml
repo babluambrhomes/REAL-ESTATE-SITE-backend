@@ -14,7 +14,7 @@ http:
     data: |-
       {
           "sellerId":  "{{sellerId}}",
-          "propertyId":  "{{propertyId}}",
+          "listingId":  "{{listingId}}",
           "question":  "Is the price negotiable for the 3 BHK apartment?"
       }
   auth: none

@@ -14,7 +14,7 @@ http:
     data: |-
       {
           "name":  "Rahul Sharma",
-          "headline":  "Trusted property consultant in Mumbai",
+          "headline":  "Trusted listing consultant in Mumbai",
           "about":  "10+ years helping families buy homes.",
           "experienceYears":  10,
           "specializations":  [

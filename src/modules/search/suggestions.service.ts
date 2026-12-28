@@ -3,11 +3,11 @@ import prisma from "../../config/prisma";
 import redisConnection from "../../config/redis";
 import { buildCacheKey, withCache, getCacheVersion } from "../../helpers";
 import { SuggestionsQueryInput } from "./search.validation";
-import { PUBLIC_PROPERTY_STATUSES } from "../property/property.select";
+import { PUBLIC_LISTING_STATUSES } from "../listing/listing.select";
 import type { TransactionType } from "../../generated/prisma/enums";
 import type {
   CityFacet,
-  PropertyTypeFacet,
+  ListingTypeFacet,
   BhkFacet,
   PriceRangeFacet,
   TrendingSearch,
@@ -131,25 +131,24 @@ const buildFacets = async (
   const buckets = transactionType === "RENT" ? RENT_BUCKETS : SALE_BUCKETS;
 
   // Must stay in sync with the visibility filter used by
-  // search.service.ts and property.service.ts. Facet counts that
+  // search.service.ts and listing.service.ts. Facet counts that
   // disagree with the actual result set produce filter chips that lead
-  // to empty pages. Sharing PUBLIC_PROPERTY_STATUSES makes that sync
+  // to empty pages. Sharing PUBLIC_LISTING_STATUSES makes that sync
   // structural instead of a thing three files have to remember.
   const conditions: Prisma.Sql[] = [
-    Prisma.sql`p."listing_status" = 'PUBLISHED'`,
-    Prisma.sql`p."verification_status" = 'VERIFIED'`,
-    Prisma.sql`p."property_status" IN (${Prisma.join(
-      PUBLIC_PROPERTY_STATUSES.map((s) => Prisma.sql`'${s}'`)
+    Prisma.sql`sr."listing_status" IN (${Prisma.join(
+      PUBLIC_LISTING_STATUSES.map((s) => Prisma.sql`'${s}'`)
     )})`,
-    Prisma.sql`p."transaction_type" = ${transactionType}`,
+    Prisma.sql`sr."verification_status" = 'VERIFIED'`,
+    Prisma.sql`sr."transaction_type" = ${transactionType}`,
   ];
 
   if (scopeOpts.hasCity && city) {
-    conditions.push(Prisma.sql`LOWER(p."city") = LOWER(${city})`);
+    conditions.push(Prisma.sql`LOWER(sr."city") = LOWER(${city})`);
   }
   if (hasGeo) {
     conditions.push(
-      Prisma.sql`ST_DWithin(p."geog", ST_SetSRID(ST_MakePoint(${query.lng!}, ${query.lat!}), 4326)::geography, ${radiusKm * 1000})`
+      Prisma.sql`ST_DWithin(sr."geog", ST_SetSRID(ST_MakePoint(${query.lng!}, ${query.lat!}), 4326)::geography, ${radiusKm * 1000})`
     );
   }
 
@@ -159,29 +158,20 @@ const buildFacets = async (
     buckets.map((b, i) => {
       const alias = Prisma.raw(`b${i}`);
       return b.max === null
-        ? Prisma.sql`COUNT(*) FILTER (WHERE pft."price" >= ${b.min}) AS ${alias}`
-        : Prisma.sql`COUNT(*) FILTER (WHERE pft."price" >= ${b.min} AND pft."price" < ${b.max}) AS ${alias}`;
+        ? Prisma.sql`COUNT(*) FILTER (WHERE s."price" >= ${b.min}) AS ${alias}`
+        : Prisma.sql`COUNT(*) FILTER (WHERE s."price" >= ${b.min} AND s."price" < ${b.max}) AS ${alias}`;
     }),
     ", "
   );
 
   const rows = await prisma.$queryRaw<Record<string, unknown>[]>`
     WITH scope AS (
-      SELECT p."id", p."city", p."property_type"
-      FROM "properties" p
+      SELECT DISTINCT ON (sr."listing_id")
+        sr."listing_id", sr."city", sr."listing_type"::text AS "type",
+        sr."price", sr."bedrooms"
+      FROM "listing_search_rows" sr
       WHERE ${scopeWhere}
-    ),
-    priced AS (
-      SELECT mv."price"
-      FROM scope s
-      INNER JOIN LATERAL (
-        SELECT pv."price"
-        FROM "property_variants" pv
-        WHERE pv."property_id" = s."id"
-          AND pv."is_active" = true
-        ORDER BY pv."price" ASC NULLS LAST
-        LIMIT 1
-      ) mv ON true
+      ORDER BY sr."listing_id", sr."price" ASC NULLS LAST, sr."configuration_id" ASC
     ),
     city_facet AS (
       SELECT s."city", COUNT(*)::int AS "count"
@@ -192,25 +182,23 @@ const buildFacets = async (
       LIMIT ${CITY_LIMIT}
     ),
     type_facet AS (
-      SELECT s."property_type"::text AS "type", COUNT(*)::int AS "count"
+      SELECT s."type", COUNT(*)::int AS "count"
       FROM scope s
-      GROUP BY s."property_type"
+      GROUP BY s."type"
       ORDER BY "count" DESC, "type" ASC
     ),
     bhk_facet AS (
-      SELECT pv."bedrooms", COUNT(DISTINCT pv."property_id")::int AS "count"
-      FROM "property_variants" pv
-      WHERE pv."is_active" = true
-        AND pv."bedrooms" IS NOT NULL
-        AND pv."property_id" IN (SELECT "id" FROM scope)
-      GROUP BY pv."bedrooms"
-      ORDER BY pv."bedrooms" ASC
+      SELECT s."bedrooms", COUNT(*)::int AS "count"
+      FROM scope s
+      WHERE s."bedrooms" IS NOT NULL
+      GROUP BY s."bedrooms"
+      ORDER BY s."bedrooms" ASC
     ),
     price_facet AS (
       SELECT
         COUNT(*)::int AS "total",
         ${priceCountExprs}
-      FROM priced pft
+      FROM scope s
     )
     SELECT
       (
@@ -220,7 +208,7 @@ const buildFacets = async (
       (
         SELECT json_agg(json_build_object('type', t."type", 'count', t."count") ORDER BY t."count" DESC)
         FROM type_facet t
-      ) AS "propertyTypes",
+      ) AS "listingTypes",
       (
         SELECT json_agg(json_build_object('bedrooms', b."bedrooms", 'count', b."count") ORDER BY b."bedrooms" ASC)
         FROM bhk_facet b
@@ -241,7 +229,7 @@ const buildFacets = async (
   return {
     cities: asArray<CityFacet>(row.cities),
     priceRanges,
-    propertyTypes: asArray<PropertyTypeFacet>(row.propertyTypes),
+    listingTypes: asArray<ListingTypeFacet>(row.listingTypes),
     bhkOptions: asArray<BhkFacet>(row.bhkOptions),
     scope: {
       city,

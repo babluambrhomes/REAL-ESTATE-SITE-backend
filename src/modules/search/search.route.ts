@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { searchProperties, searchSuggestions } from "./search.controller";
+import { searchListings, searchSuggestions } from "./search.controller";
 import { validate, apiRateLimit } from "../../middlewares";
 import { searchQuerySchema, suggestionsQuerySchema } from "./search.validation";
 
 const router = Router();
 
-router.get("/properties", validate(searchQuerySchema, "query"), searchProperties);
+router.get("/listings", validate(searchQuerySchema, "query"), searchListings);
 router.get(
   "/suggestions",
   apiRateLimit,

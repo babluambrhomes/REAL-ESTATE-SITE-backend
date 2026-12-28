@@ -1,24 +1,17 @@
 import { z } from "zod";
-import { PUBLIC_PROPERTY_STATUSES } from "../property/property.select";
+import { PUBLIC_LISTING_STATUSES } from "../listing/listing.select";
 import {
   availabilityStatuses,
   furnishingStatuses,
   listedBys,
   ownershipTypes,
-  propertyTypes,
+  listingTypes,
+  listingStatuses,
   transactionTypes,
   verificationStatuses,
-} from "../property/property.validation";
+} from "../listing/listing.validation";
 
-/**
- * Statuses a public visitor is allowed to filter by.
- *
- * Derived from PUBLIC_PROPERTY_STATUSES — the same allowlist that decides
- * what is visible at all. Accepting "DRAFT" here and then ignoring it in the
- * query would return the unfiltered result set, which reads as a broken
- * filter rather than a rejected one.
- */
-export const propertyStatuses = PUBLIC_PROPERTY_STATUSES as unknown as readonly [
+export const publicListingStatuses = PUBLIC_LISTING_STATUSES as unknown as readonly [
   string,
   ...string[],
 ];
@@ -52,10 +45,10 @@ export const searchQuerySchema = z.object({
     .regex(boundsRegex, "Bounds format: lat1,lng1,lat2,lng2")
     .optional(),
 
-  // Property filters
+  // Listing filters
   transactionType: z.enum(transactionTypes).optional(),
-  propertyType: z.enum(propertyTypes).optional(),
-  propertyStatus: z.enum(propertyStatuses).optional(),
+  listingType: z.enum(listingTypes).optional(),
+  listingStatus: z.enum(publicListingStatuses).optional(),
 
   // Price
   minPrice: z.coerce.number().min(0).optional(),
@@ -73,7 +66,7 @@ export const searchQuerySchema = z.object({
   state: z.string().trim().max(100).optional(),
   pincode: z.string().trim().max(20).optional(),
 
-  // Property features
+  // Listing features
   furnishingStatus: z.enum(furnishingStatuses).optional(),
   availabilityStatus: z.enum(availabilityStatuses).optional(),
   ownershipType: z.enum(ownershipTypes).optional(),

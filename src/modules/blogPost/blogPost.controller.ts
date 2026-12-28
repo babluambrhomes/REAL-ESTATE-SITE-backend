@@ -16,7 +16,7 @@ import * as blogPostService from "./blogPost.service";
  * Query strings arrive as strings, so they are parsed here rather than through
  * the validate middleware — `validate(schema, "query")` intentionally leaves
  * req.query untouched, which would hand the service uncoerced values. Same
- * approach as property.controller.
+ * approach as listing.controller.
  */
 const parseOrThrow = <T extends z.ZodType>(
   schema: T,

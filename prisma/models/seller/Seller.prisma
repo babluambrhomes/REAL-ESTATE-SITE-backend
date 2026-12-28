@@ -191,7 +191,7 @@ model SellerProfile {
   // Reason: "Sohan" (user) aur "Sohan Company" (org) ko mix na karo —
   // org member ki banayi listing userId=member + organizationId=org dono set karti hai.
   //
-  // Properties fetch karne ke liye:
+  // Listings fetch karne ke liye:
   //   INDIVIDUAL seller : listings(user_id = seller.userId, organization_id = NULL)
   //   ORG seller        : listings(organization_id = seller.organizationId)
 

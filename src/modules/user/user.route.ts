@@ -6,7 +6,7 @@ import {
   getAllUsers,
   getUserById,
 } from "./user.controller";
-import { getMyWishlist } from "../propertyWishlist/propertyWishlist.controller";
+import { getMyWishlist } from "../listingWishlist/listingWishlist.controller";
 import { protect, requirePermission, validate, upload } from "../../middlewares";
 import { PermissionScope } from "../../generated/prisma/enums";
 import { updateUserSchema } from "./user.validation";

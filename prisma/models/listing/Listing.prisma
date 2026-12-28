@@ -55,7 +55,7 @@ model Listing {
   slug        String  @unique
   description String? @db.Text
 
-  listingType ListingType @default(APARTMENT) @map("listing_type")
+  listingType ListingType @map("listing_type")
 
   // --- Location ---
   addressLine String?  @map("address_line")
@@ -98,7 +98,9 @@ model Listing {
 
   // --- Media ---
   // [{"url": "...", "isFeatured": true}, ...]
-  images Json? @default("[]") @map("images") @db.JsonB
+  images     Json? @default("[]") @map("images") @db.JsonB
+  floorPlans Json? @default("[]") @map("floor_plans") @db.JsonB
+  tour360    Json? @default("[]") @map("tour_360") @db.JsonB
 
   // --- Legal & Docs ---
   reraNumber         String? @map("rera_number")
@@ -140,9 +142,9 @@ model Listing {
   metaKeywords    String? @map("meta_keywords")
 
   // --- Search Engine Columns (managed by triggers, not Prisma) ---
-  // PostGIS geography point — auto-populated by trg_property_geog trigger
+  // PostGIS geography point — auto-populated by trg_listing_geog trigger
   geog         Unsupported("geography")?
-  // Full-text search vector — auto-populated by trg_property_search_vector trigger
+  // Full-text search vector — auto-populated by trg_listing_search_vector trigger
   searchVector Unsupported("tsvector")?
 
   // --- Timestamps ---
@@ -197,7 +199,7 @@ model Listing {
   // + AVAILABLE/UNDER_OFFER) SCHEMA me nahi hai — Prisma ke partial index
   // `where` me `in` support nahi hai (sirf equality aur `not`).
   // Wo raw SQL se manage hota hai, migration me dekho:
-  //   prisma/migrations/<...>_property_listing_lifecycle/migration.sql
+  //   prisma/migrations/<...>_listing_lifecycle/migration.sql
 
   @@index([userId])
   @@index([organizationId])
