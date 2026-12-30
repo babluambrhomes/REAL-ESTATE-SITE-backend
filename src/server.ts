@@ -1,4 +1,4 @@
-import dotenv from "dotenv";
+﻿import dotenv from "dotenv";
 
 dotenv.config();
 
@@ -35,6 +35,7 @@ import blogPostRouter from "./modules/blogPost/blogPost.route";
 import blogPostPublicRouter from "./modules/blogPost/blogPost.public.route";
 import blogPostPlatformRouter from "./modules/blogPost/blogPost.platform.route";
 import searchRouter from "./modules/search/search.route";
+import locationRouter from "./modules/location/location.route";
 import uploadRouter from "./modules/upload/upload.route";
 import videoRouter from "./modules/video/video.route";
 import supportRouter from "./modules/support/support.route";
@@ -107,6 +108,7 @@ app.use("/api/v1/platform/common-questions", commonQuestionPlatformRouter);
 app.use("/api/v1/common-questions", commonQuestionRouter);
 app.use("/api/v1/blog-posts", blogPostPublicRouter);
 app.use("/api/v1/search", searchRouter);
+app.use("/api/v1/locations", locationRouter);
 app.use("/api/v1/uploads", uploadRouter);
 app.use("/api/v1/videos", videoRouter);
 app.use("/api/v1/monetization", monetizationRouter);
@@ -139,3 +141,4 @@ const startServer = async () => {
 startServer();
 
 export default app;
+

@@ -1,0 +1,16 @@
+﻿info:
+  name: Get Location Suggestions
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{base_url}}api/v1/locations/suggestions"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

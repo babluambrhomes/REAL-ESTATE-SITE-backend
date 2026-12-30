@@ -1,0 +1,39 @@
+// ============================================================
+// TABLE: LISTING AGRICULTURAL LAND DETAILS
+// ============================================================
+
+model ListingAgriculturalLandDetails {
+  id              String               @id @default(uuid()) @db.Uuid
+  configurationId String               @unique @map("configuration_id") @db.Uuid
+  configuration   ListingConfiguration @relation("ConfigurationAgriculturalLandDetails", fields: [configurationId], references: [id], onDelete: Cascade)
+  listingId       String               @map("listing_id") @db.Uuid
+  listing         Listing              @relation("ListingAgriculturalLandDetails", fields: [listingId], references: [id], onDelete: Cascade)
+
+  plotArea     Decimal @map("plot_area") @db.Decimal(12, 2)
+  plotAreaUnit String  @map("plot_area_unit")
+
+  availabilityStatus ConstructionStatus? @map("construction_status")
+  possessionDate     DateTime?           @map("possession_date") @db.Date
+  inventoryCount     Int                 @default(0) @map("inventory_count")
+
+  plotLength    Decimal?         @map("plot_length") @db.Decimal(10, 2)
+  plotWidth     Decimal?         @map("plot_width") @db.Decimal(10, 2)
+  dimensionUnit String?          @map("dimension_unit")
+  facing        FacingDirection?
+  roadWidth     Decimal?         @map("road_width") @db.Decimal(10, 2)
+  roadWidthUnit String?          @map("road_width_unit")
+  isCornerPlot  Boolean?         @map("is_corner_plot")
+  boundaryWall  Boolean?         @map("boundary_wall")
+  landUse       String?          @map("land_use")
+  soilType      String?          @map("soil_type")
+  irrigationSource String?       @map("irrigation_source")
+  waterSource   String?          @map("water_source")
+  currentCrop   String?          @map("current_crop")
+  approvedBy    String?          @map("approved_by")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([listingId])
+  @@map("listing_agricultural_land_details")
+}

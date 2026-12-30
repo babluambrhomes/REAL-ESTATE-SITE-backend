@@ -1,4 +1,4 @@
-import {
+﻿import {
   listingCardSelect,
   listingDetailSelect,
   configurationSelect,
@@ -43,151 +43,10 @@ import {
 } from "./listing.validation";
 import { assertCanCreateListing } from "../monetization/entitlement.service";
 import type { OwnerContext } from "../monetization/monetization.helper";
+import { DETAIL_KEY_BY_LISTING_TYPE, LISTING_DETAIL_FIELDS, LISTING_DETAIL_KEY } from "./LISTING_CONST";
 
-type DetailKey =
-  | "villaDetails"
-  | "houseDetails"
-  | "flatDetails"
-  | "apartmentDetails"
-  | "pgDetails"
-  | "coLivingDetails"
-  | "plotDetails"
-  | "commercialDetails";
 
-const DETAIL_KEY_BY_LISTING_TYPE: Partial<Record<ListingType, DetailKey>> = {
-  [ListingType.VILLA]: "villaDetails",
-  [ListingType.HOUSE]: "houseDetails",
-  [ListingType.APARTMENT]: "apartmentDetails",
-  [ListingType.PLOT]: "plotDetails",
-  [ListingType.COMMERCIAL_SHOP]: "commercialDetails",
-  [ListingType.COMMERCIAL_OFFICE]: "commercialDetails",
-  [ListingType.COMMERCIAL_BUILDING]: "commercialDetails",
-  [ListingType.SHOWROOM]: "commercialDetails",
-  [ListingType.WAREHOUSE]: "commercialDetails",
-};
 
-const RESIDENTIAL_DETAIL_FIELDS = [
-  "bedrooms",
-  "bathrooms",
-  "balconies",
-  "totalArea",
-  "totalAreaUnit",
-  "carpetArea",
-  "carpetAreaUnit",
-  "superBuiltUpArea",
-  "superBuiltUpAreaUnit",
-  "floorNumber",
-  "totalFloors",
-  "availabilityStatus",
-  "possessionDate",
-  "inventoryCount",
-  "furnishingStatus",
-  "furnishingItems",
-] as const;
-
-const DETAIL_FIELDS: Record<DetailKey, readonly (keyof CreateConfigurationInput)[]> = {
-  villaDetails: [
-    ...RESIDENTIAL_DETAIL_FIELDS,
-    "hasSwimmingPool",
-    "hasGarden",
-    "hasTerrace",
-    "hasServantRoom",
-    "parkingType",
-    "parkingCount",
-    "constructionYear",
-  ],
-  houseDetails: [
-    ...RESIDENTIAL_DETAIL_FIELDS,
-    "houseStructure",
-    "hasTerrace",
-    "hasGarden",
-    "constructionYear",
-    "parkingType",
-    "parkingCount",
-  ],
-  flatDetails: [
-    ...RESIDENTIAL_DETAIL_FIELDS,
-    "towerName",
-    "unitNumber",
-    "isPenthouse",
-    "societyName",
-    "societyAmenities",
-  ],
-  apartmentDetails: [
-    ...RESIDENTIAL_DETAIL_FIELDS,
-    "towerName",
-    "societyName",
-    "isGatedCommunity",
-    "totalTowers",
-    "projectName",
-    "builderName",
-  ],
-  pgDetails: [
-    "bedrooms",
-    "bathrooms",
-    "floorNumber",
-    "inventoryCount",
-    "furnishingStatus",
-    "furnishingItems",
-    "genderPreference",
-    "foodIncluded",
-    "mealsIncluded",
-    "houseRules",
-    "gateClosingTime",
-    "occupancyType",
-    "attachedBathroom",
-  ],
-  coLivingDetails: [
-    "bedrooms",
-    "bathrooms",
-    "floorNumber",
-    "inventoryCount",
-    "furnishingStatus",
-    "furnishingItems",
-    "communityRules",
-    "housekeepingIncluded",
-    "foodIncluded",
-    "mealsIncluded",
-    "minimumStayMonths",
-    "occupancyType",
-    "attachedBathroom",
-  ],
-  plotDetails: [
-    "plotArea",
-    "plotAreaUnit",
-    "availabilityStatus",
-    "possessionDate",
-    "inventoryCount",
-    "plotLength",
-    "plotWidth",
-    "dimensionUnit",
-    "facing",
-    "roadWidth",
-    "roadWidthUnit",
-    "isCornerPlot",
-    "approvedBy",
-    "landUse",
-  ],
-  commercialDetails: [
-    "builtUpArea",
-    "builtUpAreaUnit",
-    "carpetArea",
-    "carpetAreaUnit",
-    "floorNumber",
-    "totalFloors",
-    "furnishingStatus",
-    "furnishingItems",
-    "commercialType",
-    "frontage",
-    "frontageUnit",
-    "powerLoad",
-    "powerLoadUnit",
-    "washrooms",
-    "hasPantry",
-    "hasReceptionArea",
-    "suitableFor",
-  ],
-};
 
 const generateListingCode = (): string => `LST-${generateTimestampSuffix()}`;
 const generateConfigurationCode = (): string => `CFG-${generateTimestampSuffix()}`;
@@ -203,11 +62,11 @@ const ownerFromSellerContext = (ctx: SellerContext): OwnerContext =>
     : { kind: "INDIVIDUAL", sellerProfileId: ctx.sellerId, organizationId: null };
 
 const pickDetailFields = (
-  key: DetailKey,
+  key: LISTING_DETAIL_KEY,
   cfg: CreateConfigurationInput | UpdateConfigurationInput
 ) => {
   const out: Record<string, unknown> = {};
-  for (const field of DETAIL_FIELDS[key]) {
+  for (const field of LISTING_DETAIL_FIELDS[key]) {
     if (cfg[field] !== undefined) out[field] = cfg[field];
   }
   return out;
@@ -224,51 +83,47 @@ const deriveTransactionTypes = (cfg: CreateConfigurationInput): TransactionType[
 
 const applyDetailCreate = (
   base: Prisma.ListingConfigurationUncheckedCreateInput,
-  key: DetailKey,
+  key: LISTING_DETAIL_KEY,
   listingId: string,
   cfg: CreateConfigurationInput
 ) => {
   const data = pickDetailFields(key, cfg);
   switch (key) {
     case "villaDetails":
-      base.villaDetails = {
-        create: { listingId, ...data } as Prisma.ListingVillaDetailsUncheckedCreateInput,
-      };
+      base.villaDetails = { create: { listingId, ...data } as Prisma.ListingVillaDetailsUncheckedCreateInput };
       break;
     case "houseDetails":
-      base.houseDetails = {
-        create: { listingId, ...data } as Prisma.ListingHouseDetailsUncheckedCreateInput,
-      };
-      break;
-    case "flatDetails":
-      base.flatDetails = {
-        create: { listingId, ...data } as Prisma.ListingFlatDetailsUncheckedCreateInput,
-      };
+      base.houseDetails = { create: { listingId, ...data } as Prisma.ListingHouseDetailsUncheckedCreateInput };
       break;
     case "apartmentDetails":
-      base.apartmentDetails = {
-        create: { listingId, ...data } as Prisma.ListingApartmentDetailsUncheckedCreateInput,
-      };
+      base.apartmentDetails = { create: { listingId, ...data } as Prisma.ListingApartmentDetailsUncheckedCreateInput };
       break;
-    case "pgDetails":
-      base.pgDetails = {
-        create: { listingId, ...data } as Prisma.ListingPGDetailsUncheckedCreateInput,
-      };
+    case "builderFloorDetails":
+      base.builderFloorDetails = { create: { listingId, ...data } as Prisma.ListingBuilderFloorDetailsUncheckedCreateInput };
+      break;
+    case "penthouseDetails":
+      base.penthouseDetails = { create: { listingId, ...data } as Prisma.ListingPenthouseDetailsUncheckedCreateInput };
+      break;
+    case "studioDetails":
+      base.studioDetails = { create: { listingId, ...data } as Prisma.ListingStudioDetailsUncheckedCreateInput };
+      break;
+    case "pgRoomDetails":
+      base.pgRoomDetails = { create: { listingId, ...data } as Prisma.ListingPGRoomDetailsUncheckedCreateInput };
       break;
     case "coLivingDetails":
-      base.coLivingDetails = {
-        create: { listingId, ...data } as Prisma.ListingCoLivingDetailsUncheckedCreateInput,
-      };
+      base.coLivingDetails = { create: { listingId, ...data } as Prisma.ListingCoLivingDetailsUncheckedCreateInput };
       break;
     case "plotDetails":
-      base.plotDetails = {
-        create: { listingId, ...data } as Prisma.ListingPlotDetailsUncheckedCreateInput,
-      };
+      base.plotDetails = { create: { listingId, ...data } as Prisma.ListingPlotDetailsUncheckedCreateInput };
+      break;
+    case "agriculturalLandDetails":
+      base.agriculturalLandDetails = { create: { listingId, ...data } as Prisma.ListingAgriculturalLandDetailsUncheckedCreateInput };
+      break;
+    case "farmHouseDetails":
+      base.farmHouseDetails = { create: { listingId, ...data } as Prisma.ListingFarmHouseDetailsUncheckedCreateInput };
       break;
     case "commercialDetails":
-      base.commercialDetails = {
-        create: { listingId, ...data } as Prisma.ListingCommercialDetailsUncheckedCreateInput,
-      };
+      base.commercialDetails = { create: { listingId, ...data } as Prisma.ListingCommercialDetailsUncheckedCreateInput };
       break;
   }
 };
@@ -539,9 +394,8 @@ const buildPublicWhere = (query: ListQueryInput): Prisma.ListingWhereInput => {
     orConditions.push(
       { villaDetails: { bedrooms: b } },
       { houseDetails: { bedrooms: b } },
-      { flatDetails: { bedrooms: b } },
       { apartmentDetails: { bedrooms: b } },
-      { pgDetails: { bedrooms: b } },
+      { pgRoomDetails: { bedrooms: b } },
       { coLivingDetails: { bedrooms: b } }
     );
   }
@@ -550,9 +404,8 @@ const buildPublicWhere = (query: ListQueryInput): Prisma.ListingWhereInput => {
     orConditions.push(
       { villaDetails: { furnishingStatus: f } },
       { houseDetails: { furnishingStatus: f } },
-      { flatDetails: { furnishingStatus: f } },
       { apartmentDetails: { furnishingStatus: f } },
-      { pgDetails: { furnishingStatus: f } },
+      { pgRoomDetails: { furnishingStatus: f } },
       { coLivingDetails: { furnishingStatus: f } },
       { commercialDetails: { furnishingStatus: f } }
     );
@@ -562,7 +415,6 @@ const buildPublicWhere = (query: ListQueryInput): Prisma.ListingWhereInput => {
     orConditions.push(
       { villaDetails: { availabilityStatus: a } },
       { houseDetails: { availabilityStatus: a } },
-      { flatDetails: { availabilityStatus: a } },
       { apartmentDetails: { availabilityStatus: a } },
       { plotDetails: { availabilityStatus: a } }
     );
@@ -666,9 +518,9 @@ const listPublicListings = async (query: ListQueryInput) => {
     const [matched, total] = await Promise.all([
       orderedIds.length > 0
         ? prisma.listing.findMany({
-            where: { ...where, id: { in: orderedIds } },
-            select: listingCardSelect,
-          })
+          where: { ...where, id: { in: orderedIds } },
+          select: listingCardSelect,
+        })
         : Promise.resolve([]),
       prisma.listing.count({ where }),
     ]);
@@ -719,7 +571,7 @@ const getPublicListing = async (slug: string, viewerId?: string) => {
       where: { id: listing.id },
       data: { viewsCount: { increment: 1 } },
     })
-    .catch(() => {});
+    .catch(() => { });
 
   let isLiked = false;
   if (viewerId) {
@@ -951,62 +803,18 @@ const updateConfiguration = async (
     const detailData = detailKey ? pickDetailFields(detailKey, data) : {};
     if (detailKey && Object.keys(detailData).length > 0) {
       switch (detailKey) {
-        case "villaDetails":
-          await tx.listingVillaDetails.upsert({
-            where: { configurationId: config.id },
-            create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingVillaDetailsUncheckedCreateInput,
-            update: detailData as Prisma.ListingVillaDetailsUncheckedUpdateInput,
-          });
-          break;
-        case "houseDetails":
-          await tx.listingHouseDetails.upsert({
-            where: { configurationId: config.id },
-            create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingHouseDetailsUncheckedCreateInput,
-            update: detailData as Prisma.ListingHouseDetailsUncheckedUpdateInput,
-          });
-          break;
-        case "flatDetails":
-          await tx.listingFlatDetails.upsert({
-            where: { configurationId: config.id },
-            create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingFlatDetailsUncheckedCreateInput,
-            update: detailData as Prisma.ListingFlatDetailsUncheckedUpdateInput,
-          });
-          break;
-        case "apartmentDetails":
-          await tx.listingApartmentDetails.upsert({
-            where: { configurationId: config.id },
-            create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingApartmentDetailsUncheckedCreateInput,
-            update: detailData as Prisma.ListingApartmentDetailsUncheckedUpdateInput,
-          });
-          break;
-        case "pgDetails":
-          await tx.listingPGDetails.upsert({
-            where: { configurationId: config.id },
-            create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingPGDetailsUncheckedCreateInput,
-            update: detailData as Prisma.ListingPGDetailsUncheckedUpdateInput,
-          });
-          break;
-        case "coLivingDetails":
-          await tx.listingCoLivingDetails.upsert({
-            where: { configurationId: config.id },
-            create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingCoLivingDetailsUncheckedCreateInput,
-            update: detailData as Prisma.ListingCoLivingDetailsUncheckedUpdateInput,
-          });
-          break;
-        case "plotDetails":
-          await tx.listingPlotDetails.upsert({
-            where: { configurationId: config.id },
-            create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingPlotDetailsUncheckedCreateInput,
-            update: detailData as Prisma.ListingPlotDetailsUncheckedUpdateInput,
-          });
-          break;
-        case "commercialDetails":
-          await tx.listingCommercialDetails.upsert({
-            where: { configurationId: config.id },
-            create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingCommercialDetailsUncheckedCreateInput,
-            update: detailData as Prisma.ListingCommercialDetailsUncheckedUpdateInput,
-          });
-          break;
+        case "villaDetails": await tx.listingVillaDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingVillaDetailsUncheckedCreateInput, update: detailData as Prisma.ListingVillaDetailsUncheckedUpdateInput }); break;
+        case "houseDetails": await tx.listingHouseDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingHouseDetailsUncheckedCreateInput, update: detailData as Prisma.ListingHouseDetailsUncheckedUpdateInput }); break;
+        case "apartmentDetails": await tx.listingApartmentDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingApartmentDetailsUncheckedCreateInput, update: detailData as Prisma.ListingApartmentDetailsUncheckedUpdateInput }); break;
+        case "builderFloorDetails": await tx.listingBuilderFloorDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingBuilderFloorDetailsUncheckedCreateInput, update: detailData as Prisma.ListingBuilderFloorDetailsUncheckedUpdateInput }); break;
+        case "penthouseDetails": await tx.listingPenthouseDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingPenthouseDetailsUncheckedCreateInput, update: detailData as Prisma.ListingPenthouseDetailsUncheckedUpdateInput }); break;
+        case "studioDetails": await tx.listingStudioDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingStudioDetailsUncheckedCreateInput, update: detailData as Prisma.ListingStudioDetailsUncheckedUpdateInput }); break;
+        case "pgRoomDetails": await tx.listingPGRoomDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingPGRoomDetailsUncheckedCreateInput, update: detailData as Prisma.ListingPGRoomDetailsUncheckedUpdateInput }); break;
+        case "coLivingDetails": await tx.listingCoLivingDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingCoLivingDetailsUncheckedCreateInput, update: detailData as Prisma.ListingCoLivingDetailsUncheckedUpdateInput }); break;
+        case "plotDetails": await tx.listingPlotDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingPlotDetailsUncheckedCreateInput, update: detailData as Prisma.ListingPlotDetailsUncheckedUpdateInput }); break;
+        case "agriculturalLandDetails": await tx.listingAgriculturalLandDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingAgriculturalLandDetailsUncheckedCreateInput, update: detailData as Prisma.ListingAgriculturalLandDetailsUncheckedUpdateInput }); break;
+        case "farmHouseDetails": await tx.listingFarmHouseDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingFarmHouseDetailsUncheckedCreateInput, update: detailData as Prisma.ListingFarmHouseDetailsUncheckedUpdateInput }); break;
+        case "commercialDetails": await tx.listingCommercialDetails.upsert({ where: { configurationId: config.id }, create: { configurationId: config.id, listingId, ...detailData } as Prisma.ListingCommercialDetailsUncheckedCreateInput, update: detailData as Prisma.ListingCommercialDetailsUncheckedUpdateInput }); break;
       }
     }
 
@@ -1102,8 +910,8 @@ const verifyListing = async (
     verificationStatus === VerificationStatus.REJECTED
       ? ListingStatus.REJECTED
       : verificationStatus === VerificationStatus.PENDING
-      ? ListingStatus.PAUSED
-      : undefined;
+        ? ListingStatus.PAUSED
+        : undefined;
 
   return withVideoUrls(
     await prisma.listing.update({

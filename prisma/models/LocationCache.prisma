@@ -1,0 +1,25 @@
+model LocationCache {
+  id               String    @id @default(cuid())
+  provider         String    @default("GEOAPIFY")
+  providerPlaceId  String    @map("provider_place_id")
+  formattedAddress String    @map("formatted_address")
+  addressLine      String?   @map("address_line")
+  city             String?
+  state            String?
+  country          String?
+  pincode          String?
+  latitude         Decimal?  @db.Decimal(9, 6)
+  longitude        Decimal?  @db.Decimal(9, 6)
+  resultJson       Json      @map("result_json")
+  hitCount         Int       @default(0) @map("hit_count")
+  lastHitAt        DateTime? @map("last_hit_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@unique([provider, providerPlaceId])
+  @@index([formattedAddress])
+  @@index([city])
+  @@index([state])
+  @@index([pincode])
+  @@map("location_caches")
+}
